@@ -92,11 +92,11 @@ test("createKeyedQueue：不同 key 互不阻塞；一次失败不卡死后面�
 
 test("createKeyedQueue：patch 函数在轮到它时才求值，拿得到前一次的结果", async () => {
   const queue = createKeyedQueue();
-  let local = { checklist: [{ id: "a", done: false }, { id: "b", done: false }] };
+  let local = { items: [{ id: "a", done: false }, { id: "b", done: false }] };
   const patch = (id) =>
     queue.run("p", async () => {
       local = {
-        checklist: local.checklist.map((it) =>
+        items: local.items.map((it) =>
           it.id === id ? { ...it, done: true } : it
         ),
       };
@@ -104,7 +104,7 @@ test("createKeyedQueue：patch 函数在轮到它时才求值，拿得到前一�
     });
   await Promise.all([patch("a"), patch("b")]);
   assert.deepEqual(
-    local.checklist.map((it) => it.done),
+    local.items.map((it) => it.done),
     [true, true]
   );
 });

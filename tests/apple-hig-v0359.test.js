@@ -105,9 +105,8 @@ test("页头吸顶后的让位：工具栏 / 定位滚动都让开 --appbar-h，
   assert.match(css, /scroll-margin-top: calc\(var\(--appbar-h\) \+ 12px\);/);
 });
 
-test("不再有硬色条与整块高饱和：统计卡选中只留柔色底，风险 / 清单 / 临期卡回到中性底", () => {
+test("不再有硬色条与整块高饱和：统计卡选中只留柔色底，风险 / 临期卡回到中性底", () => {
   assert.equal(css.includes("inset 0 2px 0 var(--accent)"), false, "统计卡不应再用顶部色条");
   assert.match(css, /\.risk-report \{[^}]*background: var\(--surface-soft\);/);
-  assert.match(css, /\.checklist \{[^}]*background: var\(--surface-soft\);/);
   assert.match(css, /\.upcoming-item\.urgent,\n\.upcoming-item\.red,\n\.upcoming-item\.orange \{ border-color: transparent; background: var\(--surface-soft\); \}/);
 });

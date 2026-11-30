@@ -141,7 +141,6 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "",
   result: "",
-  checklist: [],
   ...over,
 });
 

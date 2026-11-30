@@ -4,11 +4,9 @@ import {
   LEGACY_STORAGE_KEY,
   TRASH_RETENTION_DAYS,
   getTrashExpiryCutoff,
-  normalizeChecklist,
   stripPdfFilenameSuffix,
   parseBackupPayload,
   splitRestoreRows,
-  stripAiColumns,
   dedupeImportRows,
   saveProjectsSnapshot,
   loadProjectsSnapshot,
@@ -37,7 +35,7 @@ import { isValidCalendarToken } from "./ics.js";
 
 /** v0.3.0 新列缺失时的报错特征：提示先执行增量迁移，而非原样报错 */
 const MISSING_COLUMN_PATTERN =
-  /checklist|amount_value|amount_unit|guarantee_amount|guarantee_unit|guarantee_status|registration_deadline|inquiry_deadline|clarification_deadline|guarantee_deadline|pdf_text|pdf_filename|pdf_parsed_at/;
+  /amount_value|amount_unit|guarantee_amount|guarantee_unit|guarantee_status|registration_deadline|inquiry_deadline|clarification_deadline|guarantee_deadline|pdf_text|pdf_filename|pdf_parsed_at/;
 
 export function createProjectsApi({ getClient, getState, setState, ui }) {
   // v0.4.0：列表查询显式列清单，排除 pdf_text（全文按需拉，见 loadProjectPdfText）。
@@ -180,7 +178,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
   // 纯属白闪一下（用户反馈“每次编辑保存后闪”）。逐字段比对 toUiProject 的结果：
   // - pdfText 只在内存里按需拉（列表查询与 DB 回声都不带全文），跳过；
   // - user_id / created_at / updated_at 没有 UI 键，本来就不在比对范围；
-  // - checklist 是数组，按序列化比较。
+  // - 对象字段按序列化比较。
   const REALTIME_COMPARE_KEYS = PROJECT_FIELDS.filter(
     (f) => f.key && f.key !== "pdfText"
   ).map((f) => f.key);
@@ -532,7 +530,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     let touched = false;
     for (const key of LOCAL_PATCH_FIELDS) {
       if (!(key in (patchObj || {}))) continue;
-      next[key] = key === "checklist" ? normalizeChecklist(patchObj[key]) : patchObj[key];
+      next[key] = patchObj[key];
       touched = true;
     }
     return touched ? next : null;
@@ -564,7 +562,6 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
         continue;
       }
       let value = patchObj[uiKey];
-      if (uiKey === "checklist") value = normalizeChecklist(value);
       if (uiKey === "pdfText" && typeof value === "string" && value.length > 200000) {
         value = `${value.slice(0, 200000)}\n\n[文本过长，已截断]`;
       }
@@ -872,14 +869,13 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     // insert 载荷派生自注册表（uiToDbInsert：UI 形态 → DB 列）；
     // 副本特例仍显式覆盖：名称 +“（副本）”、状态回到“报名中”、
     // 中标结果不跟（副本是一次新投标）、保证金状态回到“未缴纳”、
-    // 清单全部未完成、PDF 持久化字段清空；开标时刻随副本复制。
+    // PDF 持久化字段清空；开标时刻随副本复制。
     const payload = stripUnavailableColumns({
       user_id: state.user.id,
       ...uiToDbInsert(project),
       name: `${project.name}（副本）`,
       status: "报名中",
       result: null,
-      checklist: (project.checklist || []).map((item) => ({ ...item, done: false })),
       guarantee_status: "未缴纳",
       pdf_text: null,
       pdf_filename: null,
@@ -902,9 +898,8 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
   }
 
   const exportCsv = (projects) => {
-    // 导出列派生自注册表（csv 定义 + csvOrder 列序；v0.6.0：开标时间第一列，
-    // v0.4.0：清单 + PDF 文件名补在末尾）。无 get 的列默认取 p[key] ?? ""；
-    // 清单两列（计数 / 详情）由 checklist 字段的一对 get 得出。
+    // 导出列派生自注册表（csv 定义 + csvOrder 列序；v0.6.0：开标时间第一列）。
+    // 无 get 的列默认取 p[key] ?? ""。
     const columns = exportCsvColumns();
     const headers = columns.map((c) => c.label);
     const rows = projects.map((p) =>
@@ -967,8 +962,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
         if (data.length < PAGE_SIZE) break;
         from += PAGE_SIZE;
       }
-      // 第 4 批第 1 步：新备份不再带 5 个 AI 列（含全文备份的 select "*" 路径）。
-      const exportRows = allRows.map(stripAiColumns);
+      const exportRows = allRows;
       const now = new Date();
       const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const payload = {
@@ -1069,8 +1063,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       // 旧库没有 bid_time / result 列时，备份里带的这两列要去掉，否则整批 upsert 报错。
       await ensureExtraColumns();
       // 第 12 节 D：旧备份里的 bidding_company 可能缺失或为空白，数据库 CHECK 要求 trim() > 0，统一归一化为 '未填写'。
-      // 第 4 批第 1 步：旧备份里的 5 个 AI 列恢复时剥离，不再写回库。
-      const writeRows = rows.map(stripUnavailableColumns).map(stripAiColumns).map((row) => ({
+      const writeRows = rows.map(stripUnavailableColumns).map((row) => ({
         ...row,
         bidding_company: String(row.bidding_company || "").trim() || "未填写",
       }));

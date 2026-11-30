@@ -340,81 +340,6 @@ export function getTrashExpiryCutoff(now = new Date()) {
   return d;
 }
 
-/* ================= v0.3.0：废标检查清单 ================= */
-
-const CHECKLIST_SOURCES = new Set(["ai-invalid", "ai-risk", "manual"]);
-
-/**
- * 清洗检查清单：非数组返回 []；每项只保留 {id, text, done, source}；
- * id 须为非空字符串，text 去空格后为空则过滤、超过 500 字截断；
- * done 转布尔，source 非法则回退 manual；最多保留 100 项。
- */
-export function normalizeChecklist(value) {
-  if (!Array.isArray(value)) return [];
-  const out = [];
-  for (const raw of value) {
-    if (!raw || typeof raw !== "object") continue;
-    const id = typeof raw.id === "string" ? raw.id.trim() : "";
-    if (!id) continue;
-    const text = String(raw.text ?? "").trim().slice(0, 500);
-    if (!text) continue;
-    out.push({
-      id,
-      text,
-      done: Boolean(raw.done),
-      source: CHECKLIST_SOURCES.has(raw.source) ? raw.source : "manual",
-    });
-    if (out.length >= 100) break;
-  }
-  return out;
-}
-
-const checklistItemText = (item) => {
-  if (typeof item === "string") return item.trim();
-  if (item && typeof item === "object")
-    return String(item.text ?? "").trim();
-  return "";
-};
-
-/** 检查清单进度：{done, total} */
-export function getChecklistProgress(checklist) {
-  const list = Array.isArray(checklist) ? checklist : [];
-  return { done: list.filter((i) => i?.done).length, total: list.length };
-}
-
-/* ================= v0.35.7：卡片内分区的默认展开态 ================= */
-
-/**
- * 卡片内分区的默认状态。废标检查清单默认收起——
- * 清单是逐项对照用的长列表（一项两三行），展开详情时先给一行进度，想看再点开。
- * 「谁默认收起」集中在这张表里，渲染与点击两处都读它，免得两边各记一套。
- * （第 4 批：风险与条款分区已随 AI 展示下线，risk 键一并移除。）
- */
-export const SECTION_OPEN_BY_DEFAULT = { checklist: false };
-
-const sectionKey = (id, section) => `${id}:${section}`;
-
-/** 某个分区此刻是否展开。默认展开的记在 collapsedSections，默认收起的记在 expandedSections。 */
-export function isSectionOpen(state, id, section) {
-  const openByDefault = SECTION_OPEN_BY_DEFAULT[section] !== false;
-  const key = sectionKey(id, section);
-  return openByDefault
-    ? !state?.collapsedSections?.has(key)
-    : Boolean(state?.expandedSections?.has(key));
-}
-
-/** 取反并写回内存态，返回切换后的状态（true = 展开）。只有显式点过才记，刷新回到默认。 */
-export function toggleSectionOpen(state, id, section) {
-  const open = !isSectionOpen(state, id, section);
-  const key = sectionKey(id, section);
-  const openByDefault = SECTION_OPEN_BY_DEFAULT[section] !== false;
-  const set = openByDefault ? state?.collapsedSections : state?.expandedSections;
-  if (!set) return open;
-  if (open === openByDefault) set.delete(key);
-  else set.add(key);
-  return open;
-}
-
 /* ================= v0.18.1：已保存文本的文件名与页数 ================= */
 
 /**
@@ -1080,24 +1005,6 @@ export function dedupeImportRows(rows, existing) {
   return { fresh, duplicates };
 }
 
-/** 第 4 批：AI 遗留列（UI 已下线，库列由 supabase.sql 第 14 节删除）。
- * 导出备份与恢复写入时剥离这 5 列：新备份不再带 AI 结论；旧备份恢复时
- * 也不再把 AI 数据写回库（删列后写回会报错，剥离必须保留）。
- * checklist 与 pdf_text / pdf_filename / pdf_parsed_at 是活数据，不在这里。 */
-export const AI_LEGACY_DB_COLUMNS = [
-  "risk_summary",
-  "risk_points",
-  "qualification",
-  "invalid_bid_clauses",
-  "extracted_meta",
-];
-export function stripAiColumns(row) {
-  if (!row || typeof row !== "object") return row;
-  const out = { ...row };
-  for (const col of AI_LEGACY_DB_COLUMNS) delete out[col];
-  return out;
-}
-
 // v1.0.8：本地 JSON 备份提醒。时间戳键沿用 v0.8.0 的 lastBackupAt（老用户不用重新备份一次），
 // 阈值仍是 30 天；是否提示抽成纯函数，界面只负责显示。
 export const LAST_BACKUP_KEY = "lastBackupAt";
@@ -1193,7 +1100,7 @@ export function expandLimitForIndex(limit, index, pageSize = PAGE_SIZE) {
 export const SNAPSHOT_KEY = "bid-assistant-projects-snapshot";
 /** v0.30.0：运行时版本号 —— 备份文件里的 version 就取它；package.json 是事实来源，
  * scripts/check-version.mjs 强制两者同步，别只改一处。 */
-export const APP_VERSION = "1.0.9";
+export const APP_VERSION = "1.0.10";
 // v0.30.0：离线快照有效期 7 天 —— 更旧的快照不再当 live 数据用（会显示过期内容还不自知）。
 export const SNAPSHOT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export function saveProjectsSnapshot(storage, projects) {

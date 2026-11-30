@@ -86,7 +86,6 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "需要现场踏勘",
   result: "",
-  checklist: [],
   registrationDeadline: "2026-11-28",
   ...over,
 });

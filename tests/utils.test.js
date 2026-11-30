@@ -4,8 +4,6 @@ import {
   getMissedBidProjects,
   getTrashExpiryCutoff,
   TRASH_RETENTION_DAYS,
-  normalizeChecklist,
-  getChecklistProgress,
   formatMoney,
   getGuaranteeTotals,
   getDeadlineItems,
@@ -28,9 +26,6 @@ import {
   loadProjectsSnapshot,
   SNAPSHOT_TTL_MS,
   pruneNotificationKeys,
-  isSectionOpen,
-  toggleSectionOpen,
-  SECTION_OPEN_BY_DEFAULT,
   stripPdfFilenameSuffix,
   countPdfPagesFromText,
 } from "../js/utils.js";
@@ -56,50 +51,6 @@ test("getTrashExpiryCutoff：保留期为 30 天", () => {
   assert.equal(TRASH_RETENTION_DAYS, 30);
   const cutoff = getTrashExpiryCutoff(new Date("2026-10-14T12:00:00"));
   assert.equal(cutoff.toISOString().slice(0, 10), "2026-09-14");
-});
-
-/* ============ v0.3.0：废标检查清单 ============ */
-
-test("normalizeChecklist：清洗非法项、截断 500 字、最多 100 项", () => {
-  assert.deepEqual(normalizeChecklist(null), []);
-  assert.deepEqual(normalizeChecklist("不是数组"), []);
-  const cleaned = normalizeChecklist([
-    { id: "a", text: "  带空格  ", done: 1, source: "ai-invalid" },
-    { id: "", text: "无 id", done: false, source: "manual" },
-    { id: "b", text: "   ", done: false, source: "manual" },
-    { id: "c", text: "x".repeat(600), done: false, source: "非法来源" },
-    null,
-    "字符串项",
-  ]);
-  assert.equal(cleaned.length, 2);
-  assert.deepEqual(cleaned[0], {
-    id: "a",
-    text: "带空格",
-    done: true,
-    source: "ai-invalid",
-  });
-  assert.equal(cleaned[1].text.length, 500);
-  assert.equal(cleaned[1].source, "manual");
-  const many = Array.from({ length: 150 }, (_, i) => ({
-    id: `id-${i}`,
-    text: `项 ${i}`,
-    done: false,
-    source: "manual",
-  }));
-  assert.equal(normalizeChecklist(many).length, 100);
-});
-
-
-test("getChecklistProgress：返回 done/total", () => {
-  assert.deepEqual(
-    getChecklistProgress([
-      { done: true },
-      { done: false },
-      { done: true },
-    ]),
-    { done: 2, total: 3 }
-  );
-  assert.deepEqual(getChecklistProgress(null), { done: 0, total: 0 });
 });
 
 /* ============ v0.3.0：结构化金额 / 保证金 ============ */
@@ -589,35 +540,4 @@ test("pruneNotificationKeys：只清 30 天以上的去重键", () => {
   assert.equal(store.getItem("other-key"), "keep");
 });
 
-/* ================= v0.35.7：卡片内分区的默认展开态 ================= */
-
-test("SECTION_OPEN_BY_DEFAULT：废标清单默认收起（第 4 批：风险分区已下线）", () => {
-  assert.equal(SECTION_OPEN_BY_DEFAULT.checklist, false);
-  assert.equal("risk" in SECTION_OPEN_BY_DEFAULT, false);
-});
-
-test("isSectionOpen：没点过时用默认态（清单收起）", () => {
-  const state = { collapsedSections: new Set(), expandedSections: new Set() };
-  assert.equal(isSectionOpen(state, "p1", "checklist"), false);
-  // 兼容缺字段的旧 state（渲染时 getState() 可能还没有 expandedSections）
-  assert.equal(isSectionOpen({}, "p1", "checklist"), false);
-});
-
-test("toggleSectionOpen：清单点一下开、再点一下关，并写回对应集合", () => {
-  const state = { collapsedSections: new Set(), expandedSections: new Set() };
-  assert.equal(toggleSectionOpen(state, "p1", "checklist"), true);
-  assert.deepEqual([...state.expandedSections], ["p1:checklist"]);
-  assert.equal(state.collapsedSections.size, 0);
-  assert.equal(isSectionOpen(state, "p1", "checklist"), true);
-  assert.equal(toggleSectionOpen(state, "p1", "checklist"), false);
-  assert.equal(state.expandedSections.size, 0);
-  assert.equal(isSectionOpen(state, "p1", "checklist"), false);
-});
-
-
-test("toggleSectionOpen：两个项目互不影响", () => {
-  const state = { collapsedSections: new Set(), expandedSections: new Set() };
-  toggleSectionOpen(state, "p1", "checklist");
-  assert.equal(isSectionOpen(state, "p1", "checklist"), true);
-  assert.equal(isSectionOpen(state, "p2", "checklist"), false);
-});
+/* ================= v1.0.10：卡片内分区折叠机制已随清单下线 ================= */

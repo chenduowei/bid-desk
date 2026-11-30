@@ -1,6 +1,20 @@
 # Changelog
 
-> 版本历史记录。当前稳定版为 **v1.0.9**，以长期使用为主。
+> 版本历史记录。当前稳定版为 **v1.0.10**，以长期使用为主。
+
+## [1.0.10] - 2026-11-30
+
+### 彻底减法：清单、旧版 AI 列兼容层与邮件提醒目录
+
+用户原话：「你发现的这些死代码都删掉，因为活数据我用不到，兼容保护应该不需要吧」。这一版只做减法，不加任何功能；线上数据库结构一行不动。
+
+- **废标检查清单前端整体下线**（`app.js`、`js/ui.js`、`js/utils.js`、`js/fields.js`、`js/projects.js`、`css/`）：`renderChecklist` / `checklistSourceLabel` 与搜索拼接里的清单文本删除；`checklist-add` / `toggle-section` / `clear-checklist` / `checklist-delete` 四个点击分支与清单勾选的 `change` 监听删除；`normalizeChecklist` / `getChecklistProgress` / `SECTION_OPEN_BY_DEFAULT` / `isSectionOpen` / `toggleSectionOpen` 一整套分区折叠机制删除（它只服务清单）；字段注册表移除 `checklist` —— 列表查询、UI 对象、回写白名单、CSV 导出都不再带它；副本复制不再重置清单；`css/` 里 `.checklist-*` 全部规则删除（含 680 断点几处与 16px 输入框兜底里的 `.checklist-new-input`）。
+- **旧版 AI 列剥离兼容层删除**（`js/utils.js`、`js/projects.js`）：`stripAiColumns` 与 `AI_LEGACY_DB_COLUMNS` 删除，备份导出不再剥 `risk_summary` / `risk_points` / `qualification` / `invalid_bid_clauses` / `extracted_meta`，从旧备份恢复也不再剥离（旧备份若带这 5 列，恢复行为按当前库结构决定）。
+- **孤立 CSS 死样式**：`.evidence-del`（基础声明、28px 图标按钮、hover / focus-visible，以及 `css/components.css` 的焦点环分组里一行）与 `.struct-summary` 删除。
+- **邮件提醒遗留目录与文档**：`supabase/functions/send-bid-reminders/` 整个目录与 `docs/reminders.md` 删除；`app.js` 注释、`docs/notes.md` 模块表与提醒条目、`SECURITY.md` 已知边界、`docs/todo.md` 暂不做条目同步清理。
+- **明确不动**：`supabase.sql` 一个字符不改（`projects.checklist` 库列、AI 列现状与既有迁移段都保持原样，线上库不碰）。
+- **回归测试**：新增 `tests/v110-cleanup.test.js`，并在旧测试里同步清理 `checklist` / `stripAiColumns` 断言（`tests/utils.test.js`、`tests/css-cascade.test.js`、`tests/apple-hig-v0359.test.js`、`tests/save-no-flash-v104.test.js`、`tests/batch4-ai-ui-removal.test.js`、`tests/v108-docs-and-reminders.test.js`、`tests/v109-qual-removal.test.js`）。
+- **文档对齐**：`package.json`、`js/utils.js`、`index.html` 两处、`sw.js`（`CACHE_NAME`）、`README.md`、`SECURITY.md`、`docs/notes.md`、`docs/todo.md` 与测试里的版本断言同步至 `v1.0.10`。
 
 ## [1.0.9] - 2026-11-30
 

@@ -241,23 +241,23 @@ test("v1.0.8：登录不再预拉已下线的资质库（旧库不再弹过时�
   assert.doesNotMatch(app, /资质库未就绪/);
 });
 
-test("v1.0.8：活数据与旧备份兼容逻辑一个都不能少", () => {
-  // 废标检查清单是活数据：标题、手动新增、来源徽标都在（旧数据里仍有 ai-invalid / ai-risk）。
-  assert.match(ui, /废标检查清单/);
-  assert.match(ui, /checklistSourceLabel/);
-  assert.match(ui, /"ai-invalid"/);
-  assert.match(ui, /"ai-risk"/);
-  assert.match(ui, /checklist-add/);
-  assert.match(ui, /clear-checklist/);
-  // 旧备份里的 5 个 AI 列恢复时仍要剥离（删列后写回会报错）。
-  assert.match(read("../js/utils.js"), /export function stripAiColumns/);
-  assert.match(projects, /stripAiColumns/);
+test("v1.0.10：清单与旧版 AI 列兼容层已下线，PDF 活数据仍在", () => {
+  // 废标检查清单前端整体删除（v1.0.10）；旧备份的 AI 列也不再主动剥离。
+  assert.doesNotMatch(ui, /废标检查清单/);
+  assert.doesNotMatch(ui, /checklistSourceLabel/);
+  assert.doesNotMatch(ui, /checklist-add/);
+  assert.doesNotMatch(ui, /clear-checklist/);
+  assert.doesNotMatch(read("../js/utils.js"), /export function stripAiColumns/);
+  assert.doesNotMatch(projects, /stripAiColumns/);
+  // PDF 全文 / 文件名仍是活数据（注册表与备份都在）。
+  assert.match(read("../js/fields.js"), /key: "pdfText"/);
+  assert.match(projects, /includesPdfText/);
 });
 
 /* ---------------- 4. docs/todo.md 收干净 ---------------- */
 
 test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", () => {
-  assert.match(todo, /当前 \*\*v1\.0\.9\*\*/);
+  assert.match(todo, /当前 \*\*v1\.0\.10\*\*/);
   // 旧版逐条历史已删（这些标题只在 changelog 里留一份事实来源）。
   for (const gone of [
     "## v0.5.1 / v0.5.0 / v0.4.6",
@@ -274,13 +274,13 @@ test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", (
   // 已下线的 v0.29.0 资质库不再被当成现有功能列着。
   assert.equal(todo.includes("v0.29.0：P1 四件套"), false);
   assert.match(todo, /已移除（v0\.50\.0）/);
-  assert.match(todo, /checklist` 与招标全文是活数据，保留/);
+  assert.match(todo, /招标全文是活数据，保留/);
   // 邮件提醒只留一句决策，不再带部署步骤。
   assert.equal(todo.includes("RESEND_API_KEY"), false);
   assert.equal(todo.includes("pg_cron"), false);
-  assert.match(todo, /邮件提醒：不部署 Edge Function/);
+  assert.match(todo, /邮件提醒：不做/);
   // 索引里仍有当前版的里程碑，且比 changelog 短。
-  assert.match(todo, /v1\.0\.9/);
+  assert.match(todo, /v1\.0\.10/);
   assert.ok(todo.split("\n").length < 40, "todo.md 应保持一屏可读完");
 });
 
