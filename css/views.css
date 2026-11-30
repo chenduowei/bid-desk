@@ -699,6 +699,11 @@ body.dark .auth-form .btn.primary:focus-visible { outline: 2px solid var(--accen
 
 .calendar-active .field-hint, .calendar-empty .field-hint { font-size: var(--fs-sm); color: var(--muted); line-height: 1.6; margin: 0 0 var(--sp-3); }
 
+/* v1.0.8：订阅临期提示 —— 一行说明 + 内联「重新生成」，不新增面板、不弹窗、不挤动下面的按钮 */
+.calendar-expiring-hint { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-2); }
+
+.calendar-expiring-hint .calendar-expiring-action { font-size: var(--fs-sm); padding: 0; min-height: 0; line-height: 1.6; }
+
 .project-list.selecting .project-head-actions { display: none; }
 
 .project-list.selecting .project-head { cursor: default; }

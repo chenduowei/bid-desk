@@ -1,7 +1,7 @@
 {
   "name": "bid-desk",
   "private": true,
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "投标工作台 / BidDesk — 轻量工程投标台账与开标提醒工作台",
   "scripts": {
     "build": "node scripts/generate-config.mjs",

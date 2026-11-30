@@ -7,7 +7,12 @@
  * 注入：elements / getState / setState / ui / projectsApi。
  * 返回：bindDrawers() 绑全部事件；closeTop() 供品牌首页等“关最上层浮层”复用。
  */
-import { CALENDAR_TOKEN_TTL_DAYS, formatDateTimeDisplay, vibrate } from "./utils.js";
+import {
+  CALENDAR_TOKEN_TTL_DAYS,
+  formatDateTimeDisplay,
+  getCalendarTokenExpiryNotice,
+  vibrate,
+} from "./utils.js";
 import { bindSheetSwipeGesture } from "./sheet-gestures.js";
 
 export function createDrawers({ elements, getState, setState, ui, projectsApi }) {
@@ -74,6 +79,15 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
 
   /* ---------------- 日历订阅 ---------------- */
   const calendarUrl = (token) => `${window.location.origin}/api/calendar?token=${token}`;
+  // 新令牌的本地元信息与 createCalendarToken 写入的 expires_at 一致，免得为了显示再查一次。
+  const calendarInfoForNewToken = (token) => ({
+    token,
+    expired: false,
+    expiresAt: new Date(
+      Date.now() + CALENDAR_TOKEN_TTL_DAYS * 24 * 3600 * 1000
+    ).toISOString(),
+    lastReadAt: null,
+  });
   const renderCalendarSheet = () => {
     const hasToken = Boolean(calendarToken);
     elements.calendarEmpty?.classList.toggle("hidden", hasToken);
@@ -88,6 +102,21 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       "hidden",
       hasToken || !calendarInfo?.expired
     );
+    // v1.0.8：临期提示 —— 有链接且距到期不足 14 天时，在信息行下加一行克制说明，
+    // 附「重新生成」文字按钮；不弹窗、不新增面板，先渲染再开抽屉，不挤动下面的按钮。
+    // 已过期时 getCalendarToken 已把 token 置空，走上面那条过期提示，不在这里重复说。
+    const expiryNotice =
+      hasToken && calendarInfo
+        ? getCalendarTokenExpiryNotice(calendarInfo.expiresAt)
+        : null;
+    const expiring = expiryNotice?.level === "soon";
+    elements.calendarExpiringHint?.classList.toggle("hidden", !expiring);
+    if (expiring && elements.calendarExpiringText) {
+      const date = formatDateTimeDisplay(calendarInfo.expiresAt);
+      elements.calendarExpiringText.textContent = `订阅链接将在 ${expiryNotice.daysLeft} 天后到期${
+        date ? `（${date}）` : ""
+      }。到期后日历 App 不再同步新的开标日程。`;
+    }
     if (elements.calendarMeta) {
       elements.calendarMeta.textContent =
         hasToken && calendarInfo
@@ -263,14 +292,7 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       if (!token) return;
       calendarToken = token;
       // 第 3 批：新令牌有效期 180 天（与 createCalendarToken 写入的 expires_at 一致）。
-      calendarInfo = {
-        token,
-        expired: false,
-        expiresAt: new Date(
-          Date.now() + CALENDAR_TOKEN_TTL_DAYS * 24 * 3600 * 1000
-        ).toISOString(),
-        lastReadAt: null,
-      };
+      calendarInfo = calendarInfoForNewToken(token);
       renderCalendarSheet();
       ui.showToast("订阅链接已生成，复制到日历 App 即可订阅。");
     });
@@ -285,7 +307,8 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       }
       ui.showToast("订阅链接已复制。");
     });
-    elements.calendarRegenBtn?.addEventListener("click", async () => {
+    // v1.0.8：重新生成 —— 底部「重新生成」与临期提示里的同名文字按钮共用一条路径。
+    const regenerateCalendarToken = async () => {
       const ok = await ui.confirmDialog({
         title: "重新生成订阅链接",
         message: "旧链接会立即失效，日历 App 里需要重新粘贴新链接。确定重新生成吗？",
@@ -298,17 +321,15 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       const token = await projectsApi.createCalendarToken();
       if (!token) return;
       calendarToken = token;
-      calendarInfo = {
-        token,
-        expired: false,
-        expiresAt: new Date(
-          Date.now() + CALENDAR_TOKEN_TTL_DAYS * 24 * 3600 * 1000
-        ).toISOString(),
-        lastReadAt: null,
-      };
+      calendarInfo = calendarInfoForNewToken(token);
       renderCalendarSheet();
       ui.showToast("已生成新订阅链接，旧链接已失效。");
-    });
+    };
+    elements.calendarRegenBtn?.addEventListener("click", regenerateCalendarToken);
+    elements.calendarExpiringRegenBtn?.addEventListener(
+      "click",
+      regenerateCalendarToken
+    );
     elements.calendarRevokeBtn?.addEventListener("click", async () => {
       const ok = await ui.confirmDialog({
         title: "停用订阅",

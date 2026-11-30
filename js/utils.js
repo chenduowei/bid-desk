@@ -60,6 +60,30 @@ export function isCalendarTokenExpired(expiresAt, now = new Date()) {
   return expiry <= now;
 }
 
+/** v1.0.8：距到期不足多少天时，在订阅设置里温和提示「该换链接了」。 */
+export const CALENDAR_TOKEN_WARN_DAYS = 14;
+
+/**
+ * v1.0.8：令牌到期提示等级 —— 'expired'（已过期）/ 'soon'（不足 warnDays 天）/ null（不提示）。
+ * expiresAt 为空或非法时返回 null：第 13 节还没执行，没有到期概念，不打扰。
+ * 不返回文案，文案留给界面层，纯函数好单测。
+ */
+export function getCalendarTokenExpiryNotice(
+  expiresAt,
+  now = new Date(),
+  warnDays = CALENDAR_TOKEN_WARN_DAYS
+) {
+  if (!expiresAt) return null;
+  const expiry = new Date(expiresAt);
+  if (Number.isNaN(expiry.getTime())) return null;
+  const msLeft = expiry.getTime() - now.getTime();
+  if (msLeft <= 0) return { level: "expired", daysLeft: 0 };
+  // 向上取整：还剩 12 小时算「1 天后到期」，不会显示成 0 天。
+  const daysLeft = Math.ceil(msLeft / (24 * 3600 * 1000));
+  if (daysLeft > warnDays) return null;
+  return { level: "soon", daysLeft };
+}
+
 /** timestamptz → “2027年5月6日 09:13”；非法或空返回 ""。 */
 export function formatDateTimeDisplay(value) {
   if (!value) return "";
@@ -1074,6 +1098,29 @@ export function stripAiColumns(row) {
   return out;
 }
 
+// v1.0.8：本地 JSON 备份提醒。时间戳键沿用 v0.8.0 的 lastBackupAt（老用户不用重新备份一次），
+// 阈值仍是 30 天；是否提示抽成纯函数，界面只负责显示。
+export const LAST_BACKUP_KEY = "lastBackupAt";
+export const BACKUP_REMINDER_DAYS = 30;
+
+/**
+ * 是否该温和提示导出备份：有项目、且距上次成功导出超过 days 天（或从未导出过）。
+ * 一条项目都没有时不提示——空库没什么可备份的，别拿提醒烦人。
+ * 时间戳读不出（隐私模式 / 手改坏了）按「没备份过」处理。
+ */
+export function shouldRemindBackup({
+  lastBackupAt = null,
+  projectCount = 0,
+  now = new Date(),
+  days = BACKUP_REMINDER_DAYS,
+} = {}) {
+  if (!(projectCount > 0)) return false;
+  if (!lastBackupAt) return true;
+  const last = new Date(lastBackupAt).getTime();
+  if (!Number.isFinite(last)) return true;
+  return now.getTime() - last > days * 24 * 3600 * 1000;
+}
+
 // v0.8.1：备份恢复 —— 纯函数（可单测），不碰数据库。
 // 校验备份 JSON：必须是本应用的备份、projects 为数组、每行有 id、
 // 且全部行属于当前登录账号（user_id 一致）；备份内重复 id 只留第一条。
@@ -1146,7 +1193,7 @@ export function expandLimitForIndex(limit, index, pageSize = PAGE_SIZE) {
 export const SNAPSHOT_KEY = "bid-assistant-projects-snapshot";
 /** v0.30.0：运行时版本号 —— 备份文件里的 version 就取它；package.json 是事实来源，
  * scripts/check-version.mjs 强制两者同步，别只改一处。 */
-export const APP_VERSION = "1.0.7";
+export const APP_VERSION = "1.0.8";
 // v0.30.0：离线快照有效期 7 天 —— 更旧的快照不再当 live 数据用（会显示过期内容还不自知）。
 export const SNAPSHOT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export function saveProjectsSnapshot(storage, projects) {

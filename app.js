@@ -5,7 +5,7 @@
  * js/ai-extract.js 均已删除）；已入库的旧风险结论与检查清单
  * 仍在卡片里展示与管理，见 js/utils.js。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, toggleSectionOpen, vibrate, isKeyboardOpen } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, toggleSectionOpen, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";
@@ -76,7 +76,6 @@ import { createSettings } from "./js/settings.js";
     bpHeroTime: document.getElementById("bpHeroTime"),
     bpHeroCount: document.getElementById("bpHeroCount"),
     dashboardView: document.getElementById("dashboardView"),
-    aiSettingsBtn: document.getElementById("aiSettingsBtn"),
     settingsSheet: document.getElementById("settingsSheet"),
     settingsSheetClose: document.getElementById("settingsSheetClose"),
     reminderDays: document.getElementById("reminderDays"),
@@ -132,6 +131,9 @@ import { createSettings } from "./js/settings.js";
     calendarGenerateBtn: document.getElementById("calendarGenerateBtn"),
     calendarSetupHint: document.getElementById("calendarSetupHint"),
     calendarExpiredHint: document.getElementById("calendarExpiredHint"),
+    calendarExpiringHint: document.getElementById("calendarExpiringHint"),
+    calendarExpiringText: document.getElementById("calendarExpiringText"),
+    calendarExpiringRegenBtn: document.getElementById("calendarExpiringRegenBtn"),
     calendarMeta: document.getElementById("calendarMeta"),
     qualSheet: document.getElementById("qualSheet"),
     qualSheetClose: document.getElementById("qualSheetClose"),
@@ -803,23 +805,24 @@ import { createSettings } from "./js/settings.js";
     elements.authForm?.classList.remove("hidden");
   }
 
-  // v0.8.0：30 天备份提醒（每次打开应用登录后检查一次，关闭后本次不再出现）
+  // v0.8.0：30 天备份提醒（登录后检查一次，关闭后本次不再出现）
+  // v1.0.8：判定提到 utils.shouldRemindBackup —— 空库不提示，只对有项目的账号说话。
   let backupTipShown = false;
   const maybeShowBackupTip = () => {
     if (backupTipShown || !elements.backupTip) return;
     let last = null;
     try {
-      last = localStorage.getItem("lastBackupAt");
+      last = localStorage.getItem(LAST_BACKUP_KEY);
     } catch {
       // 读失败视为未备份过
     }
-    const t = last ? new Date(last).getTime() : NaN;
-    const overdue =
-      !Number.isFinite(t) || Date.now() - t > 30 * 24 * 3600 * 1000;
+    const overdue = shouldRemindBackup({
+      lastBackupAt: last,
+      projectCount: state.projects.length,
+    });
     if (!overdue) return;
     backupTipShown = true;
     elements.backupTip.classList.remove("hidden");
-    elements.aiSettingsBtn?.classList.add("has-badge");
   };
 
   function showApp(user) {
@@ -843,10 +846,8 @@ import { createSettings } from "./js/settings.js";
     settings.updateNotificationRow();
     pruneNotificationKeys(localStorage);
     ui.showListSkeleton();
-    // v0.29.0：登录后拉一次资质库（表未建时 projectsApi 只提示一次，不阻塞项目加载）
-    projectsApi.loadQualifications().then((list) => {
-      state.qualifications = list || [];
-    });
+    // v1.0.8：不再在登录时拉资质库 —— 资质对照随 v0.50.0 的 AI 解析一起下线，抽屉已无入口，
+    // 旧库还会因此弹一条与已下线功能相关的提示。数据留在库里，不再开机查询。
     projectsApi.loadProjects().then((loaded) => {
       if (!loaded) return;
       // v0.12.0：离线快照下不做任何写操作
