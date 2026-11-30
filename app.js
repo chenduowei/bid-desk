@@ -118,7 +118,6 @@ import { createSettings } from "./js/settings.js";
     upcomingCount: document.getElementById("upcomingCount"),
     inProgressCount: document.getElementById("inProgressCount"),
     guaranteeMenuBtn: document.getElementById("guaranteeMenuBtn"),
-    qualMenuBtn: document.getElementById("qualMenuBtn"),
     calendarMenuBtn: document.getElementById("calendarMenuBtn"),
     calendarSheet: document.getElementById("calendarSheet"),
     calendarSheetClose: document.getElementById("calendarSheetClose"),
@@ -135,16 +134,6 @@ import { createSettings } from "./js/settings.js";
     calendarExpiringText: document.getElementById("calendarExpiringText"),
     calendarExpiringRegenBtn: document.getElementById("calendarExpiringRegenBtn"),
     calendarMeta: document.getElementById("calendarMeta"),
-    qualSheet: document.getElementById("qualSheet"),
-    qualSheetClose: document.getElementById("qualSheetClose"),
-    qualCategory: document.getElementById("qualCategory"),
-    qualName: document.getElementById("qualName"),
-    qualDetails: document.getElementById("qualDetails"),
-    qualExpires: document.getElementById("qualExpires"),
-    qualSaveBtn: document.getElementById("qualSaveBtn"),
-    qualCancelEditBtn: document.getElementById("qualCancelEditBtn"),
-    qualList: document.getElementById("qualList"),
-    qualCount: document.getElementById("qualCount"),
     guaranteeSheet: document.getElementById("guaranteeSheet"),
     guaranteeSheetClose: document.getElementById("guaranteeSheetClose"),
     trashList: document.getElementById("trashList"),
@@ -220,7 +209,6 @@ import { createSettings } from "./js/settings.js";
   const state = {
     projects: [],
     trashLimit: 50, // v0.30.0：回收站分页，每页 50 条
-    qualifications: [], // v0.29.0：企业自有资质（AI 对照用）
     editingId: null,
     darkMode: localStorage.getItem(THEME_KEY) === "dark",
     user: null,
@@ -846,8 +834,6 @@ import { createSettings } from "./js/settings.js";
     settings.updateNotificationRow();
     pruneNotificationKeys(localStorage);
     ui.showListSkeleton();
-    // v1.0.8：不再在登录时拉资质库 —— 资质对照随 v0.50.0 的 AI 解析一起下线，抽屉已无入口，
-    // 旧库还会因此弹一条与已下线功能相关的提示。数据留在库里，不再开机查询。
     projectsApi.loadProjects().then((loaded) => {
       if (!loaded) return;
       // v0.12.0：离线快照下不做任何写操作
@@ -963,7 +949,7 @@ import { createSettings } from "./js/settings.js";
   };
 
   function bindEvents() {
-    // v0.35.0：四个抽屉（保证金 / 资质 / 日历订阅 / 回收站）的事件与开关在 js/drawers.js
+    // v0.35.0：三个抽屉（保证金 / 日历订阅 / 回收站）的事件与开关在 js/drawers.js
     drawers.bindDrawers();
     // v0.51.5：设置弹窗的事件与开关在 js/settings.js
     settings.bindSettings();

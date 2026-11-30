@@ -93,7 +93,7 @@
           <button id="brandHomeBtn" class="brand-mark" type="button" aria-label="回到首页" title="回到首页"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5a2 2 0 0 1 6 0"/><path d="M8.8 12.6 11 14.8l4.2-4.6"/></svg></button>
           <div class="brand-text brand-text-inline">
             <h1 class="brand-main-title">投标工作台</h1>
-            <p class="brand-line"><span class="brand-en">BidDesk</span><span id="headerSubtitle" class="brand-sub">让每一次投标，都心里有数。</span><span class="app-version-badge" aria-label="应用版本">v1.0.8</span></p>
+            <p class="brand-line"><span class="brand-en">BidDesk</span><span id="headerSubtitle" class="brand-sub">让每一次投标，都心里有数。</span><span class="app-version-badge" aria-label="应用版本">v1.0.9</span></p>
           </div>
         </div>
         <div class="user-menu user-menu-inline"><span id="syncStatus" class="sync-status">● 云端同步中</span><span id="userEmail"></span><span id="headerDate" class="header-date"></span></div>
@@ -542,7 +542,7 @@
         <button id="resetAccountBtn" class="btn danger-text" type="button">重置账户</button>
       </div>
       <!-- v0.35.5：手机页头不再单占一行显示版本号（省 28px），版本挪到这里 -->
-      <p class="settings-version">投标工作台 · BidDesk v1.0.8</p>
+      <p class="settings-version">投标工作台 · BidDesk v1.0.9</p>
     </section>
   </div>
 
@@ -580,50 +580,6 @@
         <button id="guaranteeSheetClose" class="btn secondary" type="button" aria-label="关闭保证金清单"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="guaranteeList" class="guarantee-list"></div>
-    </div>
-  </div>
-
-  <!-- v0.29.0：我的资质抽屉 —— 录入企业自有资质 / 人员 / 业绩，投标前逐条核对资格要求 -->
-  <div id="qualSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="qualSheetTitle">
-    <div class="sheet-backdrop" data-action="close-qual"></div>
-    <div class="sheet-panel card">
-      <span class="sheet-handle" aria-hidden="true"></span>
-      <div class="sheet-head">
-        <div>
-          <h2 id="qualSheetTitle">我的资质</h2>
-          <p>录入企业自有资质、人员与业绩，方便投标前快速核对资格条件。<span id="qualCount"></span></p>
-        </div>
-        <button id="qualSheetClose" class="btn secondary" type="button" aria-label="关闭我的资质"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-      <div class="qual-form">
-        <div class="field">
-          <label for="qualCategory">类别</label>
-          <select id="qualCategory">
-            <option value="施工资质">施工资质</option>
-            <option value="安全生产">安全生产</option>
-            <option value="注册人员">注册人员</option>
-            <option value="业绩">业绩</option>
-            <option value="其他">其他</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="qualName">名称</label>
-          <input id="qualName" type="text" placeholder="如：建筑工程施工总承包壹级" maxlength="100" />
-        </div>
-        <div class="field">
-          <label for="qualDetails">补充说明</label>
-          <input id="qualDetails" type="text" placeholder="证书编号、等级等（选填）" maxlength="200" />
-        </div>
-        <div class="field">
-          <label for="qualExpires">有效期至</label>
-          <input id="qualExpires" type="date" />
-        </div>
-        <div class="qual-form-actions">
-          <button id="qualSaveBtn" class="btn primary" type="button">保存资质</button>
-          <button id="qualCancelEditBtn" class="btn secondary hidden" type="button">取消编辑</button>
-        </div>
-      </div>
-      <div id="qualList" class="qual-list"></div>
     </div>
   </div>
 
