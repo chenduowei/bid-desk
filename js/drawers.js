@@ -1,6 +1,6 @@
 /**
- * 抽屉（sheets）交互：保证金待退还 / 我的资质 / 日历订阅 / 回收站。
- * v0.35.0：从 app.js 的 bindEvents（原约 1430 行）里抽出来 —— 这四块只碰自己的 DOM、
+ * 抽屉（sheets）交互：保证金待退还 / 日历订阅 / 回收站。
+ * v0.35.0：从 app.js 的 bindEvents（原约 1430 行）里抽出来 —— 这几块只碰自己的 DOM、
  * state 与 projectsApi，彼此独立，抽出来改抽屉时不用通读整份事件绑定。
  * 确认框本来就在 js/ui.js；设置弹窗仍留在 app.js（与提醒、重置账户耦合）。
  *
@@ -17,14 +17,11 @@ import { bindSheetSwipeGesture } from "./sheet-gestures.js";
 
 export function createDrawers({ elements, getState, setState, ui, projectsApi }) {
   let guaranteeOpen = false;
-  let qualOpen = false;
   let calendarOpen = false;
   let trashOpen = false;
   let openerGuarantee = null;
-  let openerQual = null;
   let openerCalendar = null;
   let openerTrash = null;
-  let editingQualId = null;
   let calendarToken = null;
   // 第 3 批：最新一条令牌的元信息 { token, expired, expiresAt, lastReadAt }。
   let calendarInfo = null;
@@ -46,35 +43,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
     document.body.classList.remove("sheet-open");
     // v0.35.0：入口在 ☰ 菜单里、菜单可能已收起 —— 看不见就回 ☰，别让焦点落到 body。
     ui.restoreFocusTo(openerGuarantee);
-  };
-
-  /* ---------------- 我的资质 ---------------- */
-  const clearQualForm = () => {
-    editingQualId = null;
-    if (elements.qualCategory) elements.qualCategory.value = "施工资质";
-    if (elements.qualName) elements.qualName.value = "";
-    if (elements.qualDetails) elements.qualDetails.value = "";
-    if (elements.qualExpires) elements.qualExpires.value = "";
-    if (elements.qualSaveBtn) elements.qualSaveBtn.textContent = "保存资质";
-    elements.qualCancelEditBtn?.classList.add("hidden");
-  };
-  const openQualSheet = () => {
-    qualOpen = true;
-    openerQual = document.activeElement;
-    ui.renderQualList(getState().qualifications);
-    elements.qualSheet?.classList.remove("hidden");
-    document.body.classList.add("sheet-open");
-    ui.trapFocusIn(elements.qualSheet);
-    elements.qualSheetClose?.focus();
-  };
-  const closeQualSheet = () => {
-    if (!qualOpen) return;
-    qualOpen = false;
-    ui.releaseFocusTrap(elements.qualSheet);
-    elements.qualSheet?.classList.add("hidden");
-    document.body.classList.remove("sheet-open");
-    clearQualForm();
-    ui.restoreFocusTo(openerQual);
   };
 
   /* ---------------- 日历订阅 ---------------- */
@@ -193,10 +161,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       closeGuaranteeSheet();
       return true;
     }
-    if (qualOpen) {
-      closeQualSheet();
-      return true;
-    }
     if (calendarOpen) {
       closeCalendarSheet();
       return true;
@@ -211,9 +175,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
     bindSheetSwipeGesture(elements.guaranteeSheet?.querySelector(".sheet-panel"), {
       onClose: closeGuaranteeSheet,
     });
-    bindSheetSwipeGesture(elements.qualSheet?.querySelector(".sheet-panel"), {
-      onClose: closeQualSheet,
-    });
     bindSheetSwipeGesture(elements.calendarSheet?.querySelector(".sheet-panel"), {
       onClose: closeCalendarSheet,
     });
@@ -227,56 +188,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       if (event.target.closest("[data-action='close-guarantee']")) closeGuaranteeSheet();
     });
     elements.guaranteeStatCard?.addEventListener("click", openGuaranteeSheet);
-
-    // 我的资质
-    elements.qualMenuBtn?.addEventListener("click", openQualSheet);
-    elements.qualSheetClose?.addEventListener("click", closeQualSheet);
-    elements.qualSheet?.addEventListener("click", (event) => {
-      if (event.target.closest("[data-action='close-qual']")) closeQualSheet();
-    });
-    elements.qualSaveBtn?.addEventListener("click", async () => {
-      const btn = elements.qualSaveBtn;
-      btn.disabled = true;
-      const ok = await projectsApi.saveQualification(
-        {
-          category: elements.qualCategory?.value,
-          name: elements.qualName?.value,
-          details: elements.qualDetails?.value,
-          expires_at: elements.qualExpires?.value,
-        },
-        editingQualId
-      );
-      btn.disabled = false;
-      if (ok) {
-        clearQualForm();
-        ui.renderQualList(getState().qualifications);
-      }
-    });
-    elements.qualCancelEditBtn?.addEventListener("click", clearQualForm);
-    elements.qualList?.addEventListener("click", async (event) => {
-      const button = event.target.closest("button[data-action]");
-      if (!button) return;
-      const id = button.dataset.id;
-      if (button.dataset.action === "qual-edit") {
-        const q = getState().qualifications.find((item) => item.id === id);
-        if (!q) return;
-        editingQualId = q.id;
-        if (elements.qualCategory) elements.qualCategory.value = q.category;
-        if (elements.qualName) elements.qualName.value = q.name;
-        if (elements.qualDetails) elements.qualDetails.value = q.details || "";
-        if (elements.qualExpires) elements.qualExpires.value = q.expires_at || "";
-        if (elements.qualSaveBtn) elements.qualSaveBtn.textContent = "保存修改";
-        elements.qualCancelEditBtn?.classList.remove("hidden");
-        elements.qualName?.focus();
-      }
-      if (button.dataset.action === "qual-delete") {
-        const ok = await projectsApi.deleteQualification(id);
-        if (ok) {
-          if (editingQualId === id) clearQualForm();
-          ui.renderQualList(getState().qualifications);
-        }
-      }
-    });
 
     // 日历订阅
     elements.calendarMenuBtn?.addEventListener("click", openCalendarSheet);
@@ -418,7 +329,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
     closeTrashSheet,
     openGuaranteeSheet,
     closeGuaranteeSheet,
-    closeQualSheet,
     closeCalendarSheet,
     isTrashOpen: () => trashOpen,
   };

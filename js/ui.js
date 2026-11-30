@@ -1207,48 +1207,6 @@ export function createUi(elements, getState) {
     }
   };
 
-  // v0.29.0：我的资质列表 —— 按类别分组；过期 / 90 天内到期标出来（日期只比 YYYY-MM-DD 字符串，不碰时区）。
-  const QUAL_CATEGORY_ORDER = ["施工资质", "安全生产", "注册人员", "业绩", "其他"];
-  const renderQualList = (qualifications) => {
-    const el = elements.qualList;
-    if (!el) return;
-    const list = Array.isArray(qualifications) ? qualifications : [];
-    const countEl = elements.qualCount;
-    if (countEl) countEl.textContent = list.length ? `（共 ${list.length} 条）` : "";
-    if (!list.length) {
-      el.innerHTML = `<div class="qual-empty">还没有录入资质。在上方添加一条，方便投标前快速核对资质条件。</div>`;
-      return;
-    }
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const daysUntil = (d) => {
-      if (!d) return null;
-      const t = new Date(`${d}T00:00:00`).getTime();
-      const base = new Date(`${today}T00:00:00`).getTime();
-      if (!Number.isFinite(t)) return null;
-      return Math.ceil((t - base) / 86400000);
-    };
-    el.innerHTML = QUAL_CATEGORY_ORDER.map((cat) => {
-      const rows = list.filter((q) => q.category === cat);
-      if (!rows.length) return "";
-      return `<div class="qual-group"><div class="qual-group-title">${escapeHtml(cat)}（${rows.length}）</div>${rows
-        .map((q) => {
-          const days = daysUntil(q.expires_at);
-          const expiryTag =
-            days !== null && days < 0
-              ? `<span class="qual-expired">已过期</span>`
-              : days !== null && days <= 90
-                ? `<span class="qual-expiring">${days === 0 ? "今日到期" : `${days} 天后到期`}</span>`
-                : "";
-          const sub = [q.details, q.expires_at ? `有效期至 ${formatDateDisplay(q.expires_at)}` : ""]
-            .filter(Boolean)
-            .join(" · ");
-          return `<div class="qual-row"><div class="qual-main"><div class="qual-name">${escapeHtml(q.name)}${expiryTag}</div>${sub ? `<div class="qual-sub">${escapeHtml(sub)}</div>` : ""}</div><span class="qual-actions"><button class="btn secondary" type="button" data-action="qual-edit" data-id="${escapeHtml(q.id)}">编辑</button><button class="btn secondary" type="button" data-action="qual-delete" data-id="${escapeHtml(q.id)}">删除</button></span></div>`;
-        })
-        .join("")}</div>`;
-    }).join("");
-  };
-
   // v0.12.0：离线快照横幅——快照模式下常驻提示（含快照保存时间），联网恢复后消失
   const renderOfflineBanner = (state) => {
     const el = elements.offlineBanner;
@@ -1465,7 +1423,6 @@ export function createUi(elements, getState) {
     render,
     renderAfterWrite,
     renderTrashList,
-    renderQualList,
     getCurrentFilteredProjects,
     fillProjectDetails,
     syncDetailOpenState,

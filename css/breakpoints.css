@@ -710,7 +710,7 @@
   /* v0.35.6：有卡片展开时也收起「＋」——它正坐在详情的「报名截止 / 质疑截止」日期上（实测盖住 44×44）。 */
   body.detail-open .fab-add { display: none; }
 
-  /* G8：抽屉底部补安全区——「保存设置 / 保存资质 / 生成订阅链接」原来落在 iPhone 底部手势区里 */
+  /* G8：抽屉底部补安全区——「保存设置 / 生成订阅链接」原来落在 iPhone 底部手势区里 */
   .sheet-panel { padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); }
 
   /* v0.55.0 JS 批 B2：抽屉改 iOS 风格底部 sheet（只在窄屏，桌面端不动）——

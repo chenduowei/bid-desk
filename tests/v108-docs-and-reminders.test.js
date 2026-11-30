@@ -257,7 +257,7 @@ test("v1.0.8：活数据与旧备份兼容逻辑一个都不能少", () => {
 /* ---------------- 4. docs/todo.md 收干净 ---------------- */
 
 test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", () => {
-  assert.match(todo, /当前 \*\*v1\.0\.8\*\*/);
+  assert.match(todo, /当前 \*\*v1\.0\.9\*\*/);
   // 旧版逐条历史已删（这些标题只在 changelog 里留一份事实来源）。
   for (const gone of [
     "## v0.5.1 / v0.5.0 / v0.4.6",
@@ -280,7 +280,7 @@ test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", (
   assert.equal(todo.includes("pg_cron"), false);
   assert.match(todo, /邮件提醒：不部署 Edge Function/);
   // 索引里仍有当前版的里程碑，且比 changelog 短。
-  assert.match(todo, /v1\.0\.8/);
+  assert.match(todo, /v1\.0\.9/);
   assert.ok(todo.split("\n").length < 40, "todo.md 应保持一屏可读完");
 });
 
@@ -355,7 +355,7 @@ test("v1.0.8：抽屉实跑 —— 剩 10 天显示临期提示，剩 60 天不�
   const { createDrawers } = await import("../js/drawers.js");
   const drawers = createDrawers({
     elements,
-    getState: () => ({ qualifications: [] }),
+    getState: () => ({}),
     setState: () => {},
     ui,
     projectsApi,

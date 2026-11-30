@@ -1018,45 +1018,8 @@ body.dark .auth-form .btn.primary:focus-visible { outline: 2px solid var(--accen
 .evidence-del { flex: none; padding: 2px 8px; font-size: var(--fs-sm); border-radius: 999px; min-height: 36px; min-width: 36px; }
 
 /* ========== v0.29.0 ========== */
-/* —— 资质对照徽标（资格要求条目上）与标题汇总 —— */
-.qual-match { flex: none; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
-
-.qual-match.matched { color: var(--tint-green-text); background: var(--tint-green-bg); }
-
-.qual-match.missing { color: var(--tint-red-text); background: var(--tint-red-bg); }
-
-.qual-match.unclear { color: var(--muted); background: var(--btn-fill); }
-
-.qual-match-note { color: var(--muted); }
-
+/* —— 标题右侧的轻量汇总（如「X 满足 · Y 缺失」） —— */
 .struct-summary { font-weight: 400; color: var(--muted); font-size: var(--fs-sm); margin-left: 4px; }
-
-/* —— 我的资质抽屉 —— */
-.qual-form { display: grid; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
-
-.qual-form-actions { display: flex; gap: var(--sp-2); }
-
-.qual-list { padding-top: var(--sp-2); }
-
-.qual-group-title { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin: var(--sp-3) 0 var(--sp-1); }
-
-.qual-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
-
-.qual-row:last-child { border-bottom: 0; }
-
-.qual-main { flex: 1; min-width: 0; }
-
-.qual-name { font-size: var(--fs-base); font-weight: 600; }
-
-.qual-sub { font-size: var(--fs-sm); color: var(--muted); margin-top: 2px; }
-
-.qual-expired { color: var(--tint-red-text); font-weight: 700; font-size: var(--fs-xs); margin-left: 6px; }
-
-.qual-expiring { color: var(--tint-orange-text); font-weight: 700; font-size: var(--fs-xs); margin-left: 6px; }
-
-.qual-actions { display: flex; flex: none; gap: 8px; }
-
-.qual-empty { text-align: center; color: var(--muted); font-size: var(--fs-md); padding: var(--sp-4) var(--sp-2); line-height: 1.6; }
 
 /* ========== v0.34.0 ========== */
 /* —— 设置弹窗：桌面居中弹窗 / 移动端底部抽屉（复用 .sheet 骨架），分组卡片排版 —— */
@@ -1170,8 +1133,7 @@ body.dark .settings-panel .danger-title { color: #FF453A; }
 
 .kv-row { border-bottom: 1px solid var(--hairline); }
 
-.guarantee-row,
-.qual-row { border-bottom-color: var(--hairline); }
+.guarantee-row { border-bottom-color: var(--hairline); }
 
 .settings-row + .settings-row { border-top-color: var(--hairline); }
 

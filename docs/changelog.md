@@ -1,6 +1,22 @@
 # Changelog
 
-> 版本历史记录。当前稳定版为 **v1.0.8**，以长期使用为主。
+> 版本历史记录。当前稳定版为 **v1.0.9**，以长期使用为主。
+
+## [1.0.9] - 2026-11-30
+
+### 彻底删掉「我的资质」抽屉与资质死代码
+
+v0.50.0 下线招标文件 AI 解析时，资质对照跟着失去用途；菜单入口也在 v0.51.0 一并收掉，`#qualSheet` 从此没有任何入口，只剩一套点不到的界面和 CRUD 代码。v1.0.8 只清了面向用户的文案，这次连骨架一起拆掉。
+
+- **界面**（`index.html`）：删掉 `#qualSheet` 整块抽屉标记（表单、列表、关闭按钮、遮罩上的 `data-action="close-qual"`），以及 `#qualSheetTitle` / `#qualCategory` / `#qualName` / `#qualDetails` / `#qualExpires` / `#qualSaveBtn` / `#qualCancelEditBtn` / `#qualList` / `#qualCount` 全部节点。
+- **元素引用与状态**（`app.js`）：删掉 11 个资质相关的 `document.getElementById` 引用、`state.qualifications` 字段，以及 v1.0.8 留下的「不再预拉资质库」注释（那行提醒的前提已不存在）。
+- **抽屉交互**（`js/drawers.js`）：删掉 `qualOpen` / `openerQual` / `editingQualId`、`clearQualForm`、`openQualSheet`、`closeQualSheet`、`closeTop()` 里的资质分支、下滑关闭的手势绑定，以及整段事件绑定（菜单入口、关闭、保存、取消编辑、列表编辑 / 删除）。文件头的抽屉清单同步改成三个。
+- **数据层**（`js/projects.js`）：删掉 `QUAL_CATEGORIES`、`loadQualifications`、`saveQualification`、`deleteQualification` 与 `qualMissingToastShown`，`projectsApi` 不再导出这三个函数。
+- **渲染层**（`js/ui.js`）：删掉 `renderQualList` 与 `QUAL_CATEGORY_ORDER`（原先按类别分组、标过期 / 90 天内到期）。
+- **样式**（`css/views.css`、`css/base.css`、`css/breakpoints.css`）：删掉 `.qual-form` / `.qual-form-actions` / `.qual-list` / `.qual-group-title` / `.qual-row` / `.qual-main` / `.qual-name` / `.qual-sub` / `.qual-expired` / `.qual-expiring` / `.qual-actions` / `.qual-empty` 与资质对照徽标 `.qual-match` / `.qual-match-note`（`js/` 里已无任何引用，逐条核实过无他处复用）；`.qual-row` 从暗色 hairline 分组规则与底部安全区注释里一并摘掉，历史注释改成如实的「企业自有资格对照（v1.0.9 随下线功能彻底移除）」。
+- **明确保留**：`supabase.sql` 第 9 节的 `qualifications` 表结构与 RLS 一行不动（线上数据库不碰，用户数据还在）；`stripAiColumns` 与 `fields.js` 里 AI 遗留列（含 `qualification`）的剥离逻辑不动；`checklist` 废标检查清单与来源徽标不动。
+- **回归测试**：新增 `tests/v109-qual-removal.test.js`——DOM 里不再有 `#qualSheet` 与任何 `qual*` 节点、`app.js` 元素表与 `state` 里没有资质残留、`drawers.js` 无资质绑定、`projectsApi` 不再导出三个资质函数、`ui` 不再导出 `renderQualList`、`index.html` / `app.js` / `js/` / `css/` 中不再出现「我的资质」「资质库」「qualSheet」字样、CSS 里没有 `.qual-` 规则，并钉住活数据与兼容逻辑仍在（`checklist`、`stripAiColumns`、`supabase.sql` 第 9 节）。
+- **文档对齐**：`package.json`、`js/utils.js`、`index.html` 两处、`sw.js`（`CACHE_NAME`）、`README.md`、`SECURITY.md`、`docs/notes.md`、`docs/todo.md` 与测试里的版本断言同步至 `v1.0.9`。
 
 ## [1.0.8] - 2026-11-30
 
