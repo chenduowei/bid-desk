@@ -19,6 +19,7 @@ import {
   removeByIds,
   CALENDAR_TOKEN_TTL_DAYS,
   isCalendarTokenExpired,
+  LAST_BACKUP_KEY,
 } from "./utils.js";
 import {
   PROJECT_FIELDS,
@@ -992,12 +993,12 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       try {
-        localStorage.setItem("lastBackupAt", now.toISOString());
+        localStorage.setItem(LAST_BACKUP_KEY, now.toISOString());
       } catch {
         // 隐私模式等写失败不影响备份本身
       }
       ui.showToast(
-        `备份已下载，共 ${exportRows.length} 条（含回收站，不含招标全文）。仅含项目，不含我的资质。`
+        `备份已下载，共 ${exportRows.length} 条（含回收站，不含招标全文）。仅含项目，不含日历订阅与通知记录。`
       );
       return true;
     } catch (err) {

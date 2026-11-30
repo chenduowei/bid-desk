@@ -159,7 +159,7 @@ export function createSettings({
         // v0.32.0：打字确认 —— 必须输入「确认重置」才能继续，输错 / 取消都不执行。
         const typed = await ui.confirmDialog({
           title: "确认重置账户",
-          message: "重置将先自动下载一份项目备份（不含资质库；资质库不受重置影响），再删除全部项目与通知记录，且无法撤销。",
+          message: "重置将先自动下载一份项目备份，再删除全部项目与通知记录，且无法撤销。",
           confirmText: "确认重置并清空",
           cancelText: "取消",
           danger: true,

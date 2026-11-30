@@ -93,7 +93,7 @@
           <button id="brandHomeBtn" class="brand-mark" type="button" aria-label="回到首页" title="回到首页"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5a2 2 0 0 1 6 0"/><path d="M8.8 12.6 11 14.8l4.2-4.6"/></svg></button>
           <div class="brand-text brand-text-inline">
             <h1 class="brand-main-title">投标工作台</h1>
-            <p class="brand-line"><span class="brand-en">BidDesk</span><span id="headerSubtitle" class="brand-sub">让每一次投标，都心里有数。</span><span class="app-version-badge" aria-label="应用版本">v1.0.7</span></p>
+            <p class="brand-line"><span class="brand-en">BidDesk</span><span id="headerSubtitle" class="brand-sub">让每一次投标，都心里有数。</span><span class="app-version-badge" aria-label="应用版本">v1.0.8</span></p>
           </div>
         </div>
         <div class="user-menu user-menu-inline"><span id="syncStatus" class="sync-status">● 云端同步中</span><span id="userEmail"></span><span id="headerDate" class="header-date"></span></div>
@@ -503,14 +503,14 @@
         <div class="settings-row">
           <div class="settings-row-main">
             <div class="settings-row-label">导出备份</div>
-            <div class="settings-row-desc">把全部项目（含回收站）导成一个 JSON 文件存到本机。仅含项目数据，不含我的资质、日历订阅与通知记录。</div>
+            <div class="settings-row-desc">把全部项目（含回收站）导成一个 JSON 文件存到本机。仅含项目数据，不含日历订阅与通知记录。</div>
           </div>
           <button id="backupBtn" class="btn secondary" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.7 4.7h9.4l3.2 3.2v11.4a1.8 1.8 0 0 1-1.8 1.8H5.7a1.8 1.8 0 0 1-1.8-1.8V6.5a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M7.7 4.7v4.2h6V4.7"/><path d="M8.1 20v-4.6h7.8V20"/></svg>导出备份</button>
         </div>
         <div class="settings-row">
           <div class="settings-row-main">
             <div class="settings-row-label">从备份恢复</div>
-            <div class="settings-row-desc">备份与云端合并：已有的可选用备份覆盖，库里多出来的项目不会被删。恢复不碰我的资质。</div>
+            <div class="settings-row-desc">备份与云端合并：已有的可选用备份覆盖，库里多出来的项目不会被删。</div>
           </div>
           <button id="restoreBtn" class="btn secondary" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.7 12a7.3 7.3 0 1 0 2.2-5.2"/><path d="M4.5 4.9v4.4h4.4"/></svg>从备份恢复</button>
           <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
@@ -542,7 +542,7 @@
         <button id="resetAccountBtn" class="btn danger-text" type="button">重置账户</button>
       </div>
       <!-- v0.35.5：手机页头不再单占一行显示版本号（省 28px），版本挪到这里 -->
-      <p class="settings-version">投标工作台 · BidDesk v1.0.7</p>
+      <p class="settings-version">投标工作台 · BidDesk v1.0.8</p>
     </section>
   </div>
 
@@ -642,7 +642,7 @@
       <div id="calendarEmpty" class="calendar-empty">
         <p>还没有订阅链接，生成后复制到日历 App 即可订阅。</p>
         <p id="calendarSetupHint" class="field-hint hidden">订阅表还没建：请先在 Supabase SQL Editor 执行 supabase.sql 第 10 节，执行完刷新页面再生成。</p>
-        <p id="calendarExpiredHint" class="field-hint hidden">订阅链接已过期（有效期 180 天），请重新生成。</p>
+        <p id="calendarExpiredHint" class="field-hint hidden">订阅链接已过期，日历 App 不再同步新的开标日程。重新生成后，把新链接粘回日历 App 即可。</p>
         <button id="calendarGenerateBtn" class="btn primary" type="button">生成订阅链接</button>
       </div>
       <div id="calendarActive" class="calendar-active hidden">
@@ -651,6 +651,10 @@
           <input id="calendarUrlInput" type="text" readonly />
         </div>
         <p id="calendarMeta" class="field-hint"></p>
+        <p id="calendarExpiringHint" class="field-hint calendar-expiring-hint hidden" role="status">
+          <span id="calendarExpiringText"></span>
+          <button id="calendarExpiringRegenBtn" class="btn-text calendar-expiring-action" type="button">重新生成</button>
+        </p>
         <div class="calendar-actions">
           <button id="calendarCopyBtn" class="btn primary" type="button">复制链接</button>
           <button id="calendarRegenBtn" class="btn secondary" type="button">重新生成</button>
