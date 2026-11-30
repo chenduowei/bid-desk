@@ -4,8 +4,9 @@
  * 这件事故意分两头钉：
  *  1. 死界面与死代码要一根不剩 —— HTML 节点、元素表、state、抽屉事件、projectsApi、
  *     UI 渲染函数、CSS 规则，全部不再出现（否则下次改抽屉又会踩到空元素）。
- *  2. 活数据与旧数据兼容一个都不能误伤 —— `checklist`（废标检查清单）、
- *     `stripAiColumns` 与 AI 遗留列剥离、`supabase.sql` 第 9 节的 qualifications 表。
+ *  2. 旧数据库不能被误伤 —— `supabase.sql` 第 9 节的 qualifications 表原样保留。
+ *      （v1.0.10 起 checklist 前端与 stripAiColumns 兼容层已下线，那部分改由
+ *      `tests/v110-cleanup.test.js` 钉住。）
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +15,6 @@ import { parseHTML } from "linkedom";
 
 import {
   APP_VERSION,
-  stripAiColumns,
 } from "../js/utils.js";
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
@@ -116,50 +116,9 @@ test("v1.0.9：CSS 里资质样式全部删干净（含对照徽标）", () => {
   }
   // 与资质同组的邻居要留着。
   assert.match(viewsCss, /\.guarantee-row \{ border-bottom-color: var\(--hairline\); \}/);
-  assert.match(viewsCss, /\.struct-summary \{/);
 });
 
-/* ---------------- 3. 活数据与旧备份兼容：一样没少 ---------------- */
-
-test("v1.0.9：checklist 活数据与来源徽标仍在", () => {
-  assert.match(uiJs, /废标检查清单/);
-  assert.match(uiJs, /checklistSourceLabel/);
-  assert.match(uiJs, /"ai-invalid"/);
-  assert.match(uiJs, /"ai-risk"/);
-  assert.match(uiJs, /checklist-add/);
-});
-
-test("v1.0.9：旧备份的 AI 遗留列照旧剥离（含 qualification 列名）", () => {
-  assert.equal(typeof stripAiColumns, "function");
-  assert.match(utilsJs, /"qualification",/);
-  assert.match(fieldsJs, /qualification/);
-  // 真剥一次：5 个遗留列去掉，活数据原样留下。
-  const row = {
-    id: "p1",
-    name: "某项目",
-    risk_summary: "x",
-    risk_points: [],
-    qualification: [],
-    invalid_bid_clauses: [],
-    extracted_meta: {},
-    checklist: [{ text: "要盖章", source: "manual" }],
-    pdf_text: "全文",
-  };
-  const out = stripAiColumns(row);
-  for (const col of [
-    "risk_summary",
-    "risk_points",
-    "qualification",
-    "invalid_bid_clauses",
-    "extracted_meta",
-  ]) {
-    assert.equal(col in out, false, `应剥掉 ${col}`);
-  }
-  assert.equal(out.checklist.length, 1);
-  assert.equal(out.pdf_text, "全文");
-  assert.equal(out.name, "某项目");
-  assert.equal(row.qualification.length, 0, "不改原对象");
-});
+/* ---------------- 3. 数据库表原样保留 ---------------- */
 
 test("v1.0.9：supabase.sql 第 9 节的 qualifications 表原样保留（线上库不动）", () => {
   assert.match(sql, /-- 9\) v0\.29\.0/);
@@ -251,15 +210,15 @@ test("v1.0.9：删完之后抽屉模块仍能用现有 DOM 正常绑定、开关
   assert.equal(drawers.closeTop(), false, "没有抽屉开着时返回 false");
 });
 
-/* ---------------- 5. 版本号 1.0.9 全站一致 ---------------- */
+/* ---------------- 5. 版本号 1.0.10 全站一致 ---------------- */
 
-test("v1.0.9：版本号 1.0.9 全站一致（check:version 的同一事实来源）", () => {
-  assert.equal(pkg.version, "1.0.9");
-  assert.equal(APP_VERSION, "1.0.9");
-  assert.match(sw, /bid-assistant-v1\.0\.9/);
-  assert.match(changelog, /## \[1\.0\.9\]/);
-  assert.match(notes, /当前以 \*\*v1\.0\.9/);
-  assert.match(readme, /v1\.0\.9/);
-  assert.match(html, /v1\.0\.9/);
-  assert.match(document.querySelector(".settings-version").textContent, /BidDesk v1\.0\.9/);
+test("v1.0.10：版本号 1.0.10 全站一致（check:version 的同一事实来源）", () => {
+  assert.equal(pkg.version, "1.0.10");
+  assert.equal(APP_VERSION, "1.0.10");
+  assert.match(sw, /bid-assistant-v1\.0\.10/);
+  assert.match(changelog, /## \[1\.0\.10\]/);
+  assert.match(notes, /当前以 \*\*v1\.0\.10/);
+  assert.match(readme, /v1\.0\.10/);
+  assert.match(html, /v1\.0\.10/);
+  assert.match(document.querySelector(".settings-version").textContent, /BidDesk v1\.0\.10/);
 });

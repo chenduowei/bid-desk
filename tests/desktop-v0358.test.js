@@ -44,8 +44,6 @@ for (const id of IDS) elements[id] = document.getElementById(id);
 const state = {
   projects: [],
   expandedIds: new Set(["p1"]),
-  collapsedSections: new Set(),
-  expandedSections: new Set(["checklist"]),
   selectMode: false,
   selectedIds: new Set(),
   listLimit: 50,
@@ -68,7 +66,6 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "",
   result: "",
-  checklist: [],
   ...over,
 });
 

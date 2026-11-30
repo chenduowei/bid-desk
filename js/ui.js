@@ -17,8 +17,6 @@ import {
   readSeenUpcomingSignatures,
   markUpcomingItemsSeen,
   countUnseenUpcoming,
-  getChecklistProgress,
-  isSectionOpen,
   getGuaranteeRefundReminders,
   getTrashRemainingDays,
   getWinRate,
@@ -317,9 +315,6 @@ export function createUi(elements, getState) {
 
   const matchesKeyword = (p, keyword) => {
     if (!keyword) return true;
-    const checklistText = Array.isArray(p.checklist)
-      ? p.checklist.map((item) => item?.text || "").join(" ")
-      : "";
     const haystack = [
       p.date,
       formatDateDisplay(p.date),
@@ -334,7 +329,6 @@ export function createUi(elements, getState) {
       p.status,
       p.result,
       p.bidTime,
-      checklistText,
       p.pdfFilename || "",
     ]
       .filter(Boolean)
@@ -370,50 +364,6 @@ export function createUi(elements, getState) {
       return;
     }
     el.textContent = `筛选结果：${filteredCount} 个（共 ${totalCount} 个）`;
-  };
-
-  const checklistSourceLabel = (source) =>
-    source === "ai-invalid"
-      ? "废标条款"
-      : source === "ai-risk"
-        ? "AI风险"
-        : "手动";
-
-  /** 废标检查清单：进度 + 勾选 + 生成 + 手动新增 + 删除，文本全部 escapeHtml
-   *  v0.35.5：勾选框与文字包进 <label class="checklist-main"> —— 手机上整行可点勾选（原来只有 18px 方框能勾），
-   *  来源徽标与 × 也不再和文字抢同一行宽度。
-   *  v0.35.7：手机端与电脑端都默认收起 —— 只剩一条紧凑标题栏（清单名 + 已完成 X/Y + 箭头），
-   *  点整条标题栏展开（动画在 CSS 的 grid-template-rows）。标题栏是一个按钮，
-   *  「清空」只在展开时出现，避免收着的时候误触清空。 */
-  const renderChecklist = (p) => {
-    const list = Array.isArray(p.checklist) ? p.checklist : [];
-    const { done, total } = getChecklistProgress(list);
-    const open = isSectionOpen(getState(), p.id, "checklist");
-    const bodyId = `checklist-body-${p.id}`;
-    const itemsHtml = list.length
-      ? list
-          .map(
-            (item) =>
-              `<div class="checklist-item"><label class="checklist-main"><input type="checkbox" data-action="checklist-toggle" data-id="${escapeHtml(p.id)}" data-item-id="${escapeHtml(item.id)}" ${item.done ? "checked" : ""} /><span class="checklist-text ${item.done ? "done" : ""}">${escapeHtml(item.text)}</span></label><span class="checklist-source">${escapeHtml(checklistSourceLabel(item.source))}</span><button class="btn secondary checklist-del" type="button" data-action="checklist-delete" data-id="${escapeHtml(p.id)}" data-item-id="${escapeHtml(item.id)}" title="删除该项">×</button></div>`
-          )
-          .join("")
-      : `<div class="checklist-empty">暂无检查项，可手动添加。</div>`;
-    const toggleBtn =
-      `<button class="checklist-toggle" type="button" data-action="toggle-section" data-id="${escapeHtml(p.id)}" data-section="checklist" aria-expanded="${open ? "true" : "false"}" aria-controls="${escapeHtml(bodyId)}" title="${open ? "收起清单" : "展开清单"}">` +
-      `<span class="checklist-title">废标检查清单</span>` +
-      `<span class="checklist-count">已完成 ${done}/${total}</span>` +
-      `<span class="checklist-chevron" aria-hidden="true">⌄</span>` +
-      `</button>`;
-    const headActions =
-      `<span class="head-actions"><button class="btn secondary section-collapse-btn" type="button" data-action="clear-checklist" data-id="${escapeHtml(p.id)}">清空</button></span>`;
-    return (
-      `<div class="checklist ${open ? "expanded" : "collapsed"}">` +
-      `<div class="checklist-head">${toggleBtn}${headActions}</div>` +
-      `<div class="checklist-body" id="${escapeHtml(bodyId)}"><div class="checklist-body-inner">` +
-      `<div class="checklist-items">${itemsHtml}</div>` +
-      `<div class="checklist-add"><input class="checklist-new-input" type="text" maxlength="500" placeholder="手动添加检查项" /><button class="btn secondary" type="button" data-action="checklist-add" data-id="${escapeHtml(p.id)}">添加</button></div>` +
-      `</div></div></div>`
-    );
   };
 
   /** v0.4.5：列表 cell 右侧倒计时 pill —— 短文案 + 紧急度 class（60s 刷新只更新文字）

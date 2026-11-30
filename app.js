@@ -2,10 +2,10 @@
  * AI Bid Assistant — 入口
  * 模块：js/utils.js · auth.js · projects.js · ui.js
  * v0.50.0 起已移除招标文件解析与 AI 分析（js/pdf-parser.js ·
- * js/ai-extract.js 均已删除）；已入库的旧风险结论与检查清单
- * 仍在卡片里展示与管理，见 js/utils.js。
+ * js/ai-extract.js 均已删除）；v1.0.10 起废标检查清单的前端也一并下线，
+ * 项目卡片只保留台账字段与截止时间。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, toggleSectionOpen, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";
@@ -217,10 +217,6 @@ import { createSettings } from "./js/settings.js";
     channel: null,
     /** v0.4.1：项目卡片详情展开态（内存 Set，render/筛选/排序/分页/保存后恢复） */
     expandedIds: new Set(),
-    /** v0.16.0：卡片内分区折叠态（key 为 `${projectId}:risk`；默认展开的记这里） */
-    collapsedSections: new Set(),
-    /** v0.35.7：默认收起的分区（key 为 `${projectId}:checklist`）——点开过才记这里 */
-    expandedSections: new Set(),
     /** v0.4.3：新增 / 编辑表单默认折叠 */
     formExpanded: false,
     /** v0.6.0：选填信息默认折叠（与 formExpanded 独立） */
@@ -736,8 +732,7 @@ import { createSettings } from "./js/settings.js";
   };
 
   // 注意：浏览器通知仅在页面打开时触发（setInterval），关页后不会提醒。
-  // v0.33.0 起关页提醒由 .ics 日历订阅承担（api/calendar.js + 系统日历通知），
-  // 邮件提醒的 Edge Function 仍未部署，见 docs/reminders.md。
+  // v0.33.0 起关页提醒由 .ics 日历订阅承担（api/calendar.js + 系统日历通知）。
   // 多截止时间通知：遍历每个项目的全部截止项，days=0/1 时通知，文案带截止类型。
   function sendBidNotifications() {
     if (
@@ -1593,72 +1588,7 @@ import { createSettings } from "./js/settings.js";
       if (button.dataset.action === "clone") {
         await projectsApi.cloneProject(id);
       }
-      if (button.dataset.action === "checklist-add") {
-        const p = state.projects.find((project) => project.id === id);
-        if (!p) return;
-        const itemEl = event.target.closest(".project-item");
-        const input = itemEl?.querySelector(".checklist-new-input");
-        const text = (input?.value || "").trim();
-        if (!text) {
-          ui.showToast("输入清单内容。");
-          return;
-        }
-        const newItem = {
-          id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          text: text.slice(0, 500),
-          done: false,
-          source: "manual",
-        };
-        const ok = await projectsApi.updateProjectFields(id, {
-          checklist: [...(p.checklist || []), newItem],
-        });
-        if (ok) ui.showToast("已添加检查项。");
-      }
-      // v0.16.0：卡片内分区折叠（废标检查清单）——只动 DOM 与内存态，不重渲染。
-      // v0.35.7：默认态交给 utils.isSectionOpen / toggleSectionOpen（清单默认收起），
-      // 这里只负责把结果落到 DOM——清单的展开动画由 CSS 的 grid-template-rows 完成。
-      // 第 4 批第 1 步：风险与条款分区已随 AI 展示下线，这里只剩清单。
-      if (button.dataset.action === "toggle-section") {
-        const section = button.dataset.section;
-        if (section !== "checklist") return;
-        const open = toggleSectionOpen(state, id, section);
-        const container = button.closest(".checklist");
-        container?.classList.toggle("collapsed", !open);
-        container?.classList.toggle("expanded", open);
-        button.setAttribute("aria-expanded", String(open));
-        button.title = open ? "收起清单" : "展开清单";
-      }
-      // v0.17.0：废标检查清单一键清空 —— 整列回写为空数组。
-      if (button.dataset.action === "clear-checklist") {
-        const p = state.projects.find((project) => project.id === id);
-        if (!p) return;
-        if (!(p.checklist || []).length) {
-          ui.showToast("检查清单已经是空的。");
-          return;
-        }
-        const okConfirm = await ui.confirmDialog({
-          title: "清空检查清单",
-          message: "确定清空该项目的全部检查项吗？清空后无法直接恢复。",
-          confirmText: "清空",
-          danger: true,
-        });
-        if (!okConfirm) return;
-        const ok = await projectsApi.updateProjectFields(id, {
-          checklist: [],
-        });
-        if (ok) ui.showToast("已清空检查清单。");
-      }
-      if (button.dataset.action === "checklist-delete") {
-        const p = state.projects.find((project) => project.id === id);
-        if (!p) return;
-        const ok = await projectsApi.updateProjectFields(id, {
-          checklist: (p.checklist || []).filter(
-            (item) => item.id !== button.dataset.itemId
-          ),
-        });
-        if (ok) ui.showToast("已删除检查项。");
-      }
-            if (button.dataset.action === "copy-summary") {
+      if (button.dataset.action === "copy-summary") {
         const p = state.projects.find((item) => item.id === button.dataset.id);
         if (!p) return;
         const summary = [
@@ -1699,24 +1629,6 @@ import { createSettings } from "./js/settings.js";
         // v0.29.0：同一项目有未保存的草稿时问一次（切换被取消了就不再问）
         if (entered) await maybeOfferFormDraft();
       }
-    });
-
-    // 清单勾选：用 change 事件取勾选态；失败时重渲染还原。
-    // v0.35.0：函数式 + 串行 —— 手快连勾 5 项不再只成功 3 项。
-    elements.list?.addEventListener("change", async (event) => {
-      const checkbox = event.target.closest(
-        'input[type="checkbox"][data-action="checklist-toggle"]'
-      );
-      if (!checkbox) return;
-      const id = checkbox.dataset.id;
-      const itemId = checkbox.dataset.itemId;
-      const done = checkbox.checked;
-      const ok = await projectsApi.updateProjectFields(id, (p) => ({
-        checklist: (p.checklist || []).map((item) =>
-          item.id === itemId ? { ...item, done } : item
-        ),
-      }));
-      if (!ok) ui.render();
     });
 
     // v0.4.1：卡片头部键盘可操作（Enter / Space 切换展开）

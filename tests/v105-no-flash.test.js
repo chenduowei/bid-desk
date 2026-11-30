@@ -89,7 +89,6 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "",
   result: "",
-  checklist: [],
   ...over,
 });
 
@@ -228,7 +227,6 @@ const dbRow = (over = {}) => ({
   status: "制作中",
   notes: "",
   deleted_at: null,
-  checklist: [],
   amount_value: 1200,
   amount_unit: "万元",
   guarantee_amount: 20,
@@ -259,7 +257,6 @@ const uiProject = (id, name) => ({
   status: "制作中",
   notes: "",
   result: "",
-  checklist: [],
 });
 
 const makeProjectsApi = () => {

@@ -338,8 +338,6 @@
 
   .trash-actions .btn { flex: 1; }
 
-  .checklist-add .checklist-new-input { flex-basis: 100%; }
-
   .kv-list {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -697,7 +695,6 @@
     .field input,
     .field select,
     .field textarea,
-    .checklist-new-input,
     .settings-group input,
     input,
     select,
@@ -884,30 +881,6 @@
       padding: 2px 10px;
       font-size: var(--fs-xs);
     }
-
-  /* M4：清单条目——勾选框 18px 且只有点方框能勾、文字被来源徽标与 × 挤成 103px 窄列（26 字折 4 行） */
-  .checklist-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: start; }
-
-  .checklist { padding: 10px var(--sp-3); }
-
-  .checklist-main { grid-column: 1; grid-row: 1; display: flex; align-items: flex-start; gap: 10px; min-width: 0; cursor: pointer; }
-
-  .checklist-item input[type="checkbox"] { width: 22px; height: 22px; margin-top: 1px; }
-
-  /* 来源徽标移到第二行（与文字左对齐）—— 原来它和「×」一起把文字挤成 103–125px，26 字要折 4 行 */
-  .checklist-source { grid-column: 1; grid-row: 2; justify-self: start; margin-left: 32px; }
-
-  .checklist-del { grid-column: 2; grid-row: 1; }
-
-  .checklist-head .head-actions .section-collapse-btn { min-height: 32px; padding: 4px 8px; }
-
-  /* v0.35.7：手机端收起态就一条 —— 左边「📋 废标检查清单 · 已完成 1/3」、右边箭头，
-       整条都是点击区（高度 40px）；展开时右侧才出现「清空」。 */
-  .checklist.collapsed { padding: 6px var(--sp-3); }
-
-  .checklist-toggle { min-height: 40px; gap: 6px; }
-
-  .checklist-toggle .checklist-title { font-size: var(--fs-sm); }
 
   .refund-tip { align-items: center; gap: 4px 8px; padding: 7px 10px; margin-bottom: 8px; font-size: var(--fs-xs); line-height: 1.5; }
 
@@ -1254,8 +1227,6 @@
   .risk-head .section-collapse-btn:hover { background: rgba(255, 59, 48, 0.08); }
 
   .risk-head [data-action="clear-risk"]:hover { color: var(--tint-red-text); }
-
-  .checklist { margin-top: 10px; }
 
   .risk-points li { font-size: 13.5px; }
 

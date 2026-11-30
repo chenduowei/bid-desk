@@ -50,7 +50,6 @@ const dbRow = (over = {}) => ({
   status: "制作中",
   notes: "",
   deleted_at: null,
-  checklist: [{ id: "c1", text: "资质原件", done: false, source: "manual" }],
   amount_value: 1200,
   amount_unit: "万元",
   guarantee_amount: 20,
@@ -145,21 +144,14 @@ test("v1.0.4：真的改了字段的回声照旧入库并重绘这张卡片", ()
   assert.equal(state.projects[0].name, "某市人民医院综合楼（二次）");
 });
 
-test("v1.0.4：清单（jsonb 数组）一致时同样视为回声，不一致则更新", () => {
+test("v1.0.4：回声比对 —— 同值不同型不重绘", () => {
+  // v1.0.10：清单（jsonb 数组）已下线，回声比对只剩标量字段；用 amount_value 验证。
   const { api, state, renders } = makeProjectsApi();
   api.applyRealtimeChange({ eventType: "INSERT", new: dbRow() });
   renders.length = 0;
-  api.applyRealtimeChange({ eventType: "UPDATE", new: dbRow() });
-  assert.deepEqual(renders, [], "同序同内容的清单不应触发重绘");
-
-  api.applyRealtimeChange({
-    eventType: "UPDATE",
-    new: dbRow({
-      checklist: [{ id: "c1", text: "资质原件", done: true, source: "manual" }],
-    }),
-  });
-  assert.deepEqual(renders, [["p1"]], "勾选状态真变了就要重绘");
-  assert.equal(state.projects[0].checklist[0].done, true);
+  api.applyRealtimeChange({ eventType: "UPDATE", new: dbRow({ amount_value: "1200" }) });
+  assert.deepEqual(renders, [], "同值不同型不应触发重绘");
+  assert.equal(state.projects[0].amountValue, 1200);
 });
 
 /* ============ 2. 定位不替换 DOM 节点（js/ui.js） ============ */
@@ -236,7 +228,6 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "",
   result: "",
-  checklist: [],
   ...over,
 });
 
@@ -339,7 +330,6 @@ test("v1.0.4：保存一次只重建一次卡片 —— 回声与定位都不再
     status: "制作中",
     notes: null,
     deleted_at: null,
-    checklist: [],
     amount_value: null,
     amount_unit: "万元",
     guarantee_amount: null,

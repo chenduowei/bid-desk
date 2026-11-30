@@ -260,51 +260,6 @@ test("v0.35.7 手机端：保证金「查看」按钮文字上下居中（不再
   assert.equal(declOf(btn, "line-height"), "1");
 });
 
-test("v0.35.7：废标检查清单默认收起、展开有过渡（手机与桌面同一套）", () => {
-  // 收起/展开态由 JS 落到 .collapsed / .expanded，CSS 不再用 display:none
-  const deskBody = parseCssRules(realCss).find(
-    (r) => r.selector === ".checklist-body" && r.media.length === 0
-  );
-  assert.ok(deskBody, "基础样式里应有 .checklist-body");
-  assert.equal(declOf(deskBody, "display"), "grid");
-  assert.match(declOf(deskBody, "transition"), /grid-template-rows/);
-  const collapsed = parseCssRules(realCss).find(
-    (r) => r.selector === ".checklist.collapsed .checklist-body" && r.media.length === 0
-  );
-  assert.ok(collapsed, "基础样式里应有 .checklist.collapsed .checklist-body");
-  assert.equal(declOf(collapsed, "grid-template-rows"), "0fr");
-  const expanded = parseCssRules(realCss).find(
-    (r) => r.selector === ".checklist-body" && r.media.length === 0
-  );
-  assert.equal(declOf(expanded, "grid-template-rows"), "1fr");
-  // 内层 min-height:0 + overflow:hidden 是把高度收到 0 的必备条件
-  const inner = parseCssRules(realCss).find(
-    (r) => r.selector === ".checklist-body-inner" && r.media.length === 0
-  );
-  assert.ok(inner, "基础样式里应有 .checklist-body-inner");
-  assert.equal(declOf(inner, "min-height"), "0");
-  assert.equal(declOf(inner, "overflow"), "hidden");
-  // 整条标题栏都是点击区（按钮），不再只有右边一颗 32px 小按钮
-  const toggle = parseCssRules(realCss).find(
-    (r) => r.selector === ".checklist-toggle" && r.media.length === 0
-  );
-  assert.ok(toggle, "基础样式里应有 .checklist-toggle");
-  assert.equal(declOf(toggle, "display"), "flex");
-  assert.equal(declOf(toggle, "flex"), "1");
-  // 收着时不露「清空」（避免误触清掉整份清单）
-  const hideClear = parseCssRules(realCss).find(
-    (r) =>
-      r.selector === ".checklist.collapsed .checklist-head .head-actions" &&
-      r.media.length === 0
-  );
-  assert.ok(hideClear, "收起的清单必须隐藏「清空」");
-  assert.equal(declOf(hideClear, "display"), "none");
-  // 手机端整条标题栏 40px 高
-  const tap = ruleIn680(".checklist-toggle");
-  assert.ok(tap, "@media (max-width: 680px) 里必须有 .checklist-toggle");
-  assert.equal(declOf(tap, "min-height"), "40px");
-});
-
 test("v0.35.6 手机端：卡片展开时收起浮动新增按钮", () => {
   const rule = ruleIn680("body.detail-open .fab-add");
   assert.ok(rule, "@media (max-width: 680px) 里必须有 body.detail-open .fab-add");
@@ -339,7 +294,7 @@ test("v0.35.5 手机端：长提示左右留白、输入框 16px、抽屉安全�
   assert.equal(declOf(toast, "right"), "16px");
   assert.equal(declOf(toast, "transform"), "none");
   const input = ruleIn680(
-    ".search-box input, .sort-select, .field input, .field select, .field textarea, .checklist-new-input, .settings-group input, input, select, textarea"
+    ".search-box input, .sort-select, .field input, .field select, .field textarea, .settings-group input, input, select, textarea"
   );
   assert.ok(input, "输入控件 16px 那条兜底必须在 680 块里");
   assert.equal(declOf(input, "font-size"), "16px");

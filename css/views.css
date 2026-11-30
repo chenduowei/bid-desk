@@ -542,85 +542,6 @@ body.dark .auth-form .btn.primary:focus-visible { outline: 2px solid var(--accen
 
 .parser-header p { margin: 0; color: var(--muted); font-size: var(--fs-md); }
 
-/* ---------- 废标检查清单 ---------- */
-/* v0.35.7：默认收起成一条紧凑标题栏 —— 清单名 + 「已完成 X/Y」+ 箭头，点整条展开。
-   标题栏本身是一个按钮（触摸目标比原来那颗 32px 小按钮大得多，整行可点）。 */
-.checklist { margin-top: 14px; padding: 14px var(--sp-4); border-radius: var(--radius-md); background: var(--surface-soft); }
-
-.checklist.collapsed { padding: 8px var(--sp-4); }
-
-.checklist-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.checklist-toggle .checklist-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 「已完成 X/Y」单独一档、不参与缩略：收起时它是唯一要看的数字，展开时也不和标题抢重量 */
-.checklist-count { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-.checklist-chevron { flex: none; font-size: 14px; line-height: 1; color: var(--muted); transition: transform var(--dur-med) var(--ease-spring); }
-
-.checklist.expanded .checklist-chevron { transform: rotate(180deg); }
-
-/* 收着的时候不露「清空」——避免误触把整份清单清掉 */
-.checklist.collapsed .checklist-head .head-actions { display: none; }
-
-.checklist-items { display: grid; gap: var(--sp-2); }
-
-.checklist-item { display: flex; align-items: flex-start; gap: 10px; min-width: 0; font-size: var(--fs-md); line-height: 1.55; }
-
-/* v0.35.5：勾选框 + 文字包在同一层 label 里（手机端整行可点是靠它） */
-.checklist-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
-
-.checklist-item input[type="checkbox"] { flex-shrink: 0; margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-
-.checklist-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-
-.checklist-text.done { color: var(--muted); text-decoration: line-through; }
-
-.checklist-source { flex-shrink: 0; font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; background: var(--surface); }
-
-.checklist-del { flex-shrink: 0; padding: var(--sp-1) 11px; font-size: var(--fs-md); line-height: 1.4; min-height: 36px; min-width: 36px; }
-
-.checklist-empty { font-size: var(--fs-sm); color: var(--muted); }
-
-.checklist-add { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
-
-.checklist-add .checklist-new-input {
-  flex: 1;
-  min-width: 160px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-md);
-  font-family: inherit;
-  padding: 9px var(--sp-3);
-}
-
-.checklist-add .btn { padding: 9px 14px; font-size: var(--fs-sm); }
-
 /* ---------- 风险报告 / AI 结果 ---------- */
 .risk-report { margin-top: 14px; padding: 14px var(--sp-4); border-radius: var(--radius-md); background: var(--surface-soft); }
 
@@ -992,34 +913,18 @@ body.dark .auth-form .btn.primary:focus-visible { outline: 2px solid var(--accen
 .evidence-state.unsourced { color: var(--tint-orange-text); background: var(--tint-orange-bg); }
 
 /* ========== v0.16.0 ========== */
-/* —— 分区折叠：风险卡片 / 检查清单 / AI 结果面板 —— */
-.risk-head, .checklist-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+/* —— 分区折叠：风险卡片 / AI 结果面板 —— */
+.risk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 
 .risk-head .risk-title { margin-bottom: 0; }
 
 .risk-body { margin-top: 10px; }
 
-/* v0.35.7：清单默认收起，展开/收起要有过渡——所以它不再用 display:none，
-   而是 grid-template-rows 0fr → 1fr（内层 min-height:0 + overflow:hidden 才能收到 0）。 */
-.checklist-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--dur-med) var(--ease-out); }
-
-.checklist.collapsed .checklist-body { grid-template-rows: 0fr; }
-
-.checklist-body-inner { min-height: 0; overflow: hidden; }
-
-.checklist-items { padding-top: 10px; }
-
+/* v0.16.0：风险卡收起时正文隐藏（清单区块已于 v1.0.10 随前端代码下线） */
 .risk-report.collapsed .risk-body { display: none; }
 
 /* v0.17.0：分区头的按钮组（清空 + 收起），并排不挤占标题 */
-.risk-head .head-actions, .checklist-head .head-actions { display: flex; flex: none; gap: 8px; }
-
-/* —— 结论单条删除（小 × 按钮，复用清单删除的手感） —— */
-.evidence-del { flex: none; padding: 2px 8px; font-size: var(--fs-sm); border-radius: 999px; min-height: 36px; min-width: 36px; }
-
-/* ========== v0.29.0 ========== */
-/* —— 标题右侧的轻量汇总（如「X 满足 · Y 缺失」） —— */
-.struct-summary { font-weight: 400; color: var(--muted); font-size: var(--fs-sm); margin-left: 4px; }
+.risk-head .head-actions { display: flex; flex: none; gap: 8px; }
 
 /* ========== v0.34.0 ========== */
 /* —— 设置弹窗：桌面居中弹窗 / 移动端底部抽屉（复用 .sheet 骨架），分组卡片排版 —— */
@@ -1386,25 +1291,6 @@ body.dark .kv-row {
   border-color: rgba(220, 38, 38, 0.22);
 }
 
-/* 废标检查清单折叠箭头放大并上下左右居中，与其余折叠箭头统一 */
-.checklist-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.checklist-toggle .chevron,
-.checklist-chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  font-size: 18px;
-  color: var(--muted);
-}
-
 .project-head-actions .act-summary {
   color: #6D28D9;
   background: rgba(109, 40, 217, 0.08);
@@ -1446,29 +1332,6 @@ body.dark .kv-row {
 
 .evidence-actions .verify-btn { min-height: 30px; padding: 3px 10px; }
 
-.evidence-del {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-
-.evidence-del:hover { background: var(--tint-red-bg); color: var(--tint-red-text); }
-
-.evidence-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
 /* ---------- 风险等级：high / medium / low → 高 / 中 / 低 ----------
    之前直接把模型返回的英文枚举印在胶囊里（high、medium），中文界面里很扎眼。 */
 .risk-level { min-width: 24px; text-align: center; letter-spacing: 0; }
@@ -1477,8 +1340,6 @@ body.dark .kv-row {
 .risk-head .risk-title { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .risk-head .head-actions { gap: 4px; }
-
-.checklist-title .ico { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2.5px; opacity: 0.8; }
 
 .empty-icon .empty-ico { width: 28px; height: 28px; margin: 0; }
 

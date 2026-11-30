@@ -1,7 +1,6 @@
 /** 项目字段注册表：projects 表字段的唯一事实来源（第 2 批字段一化）。
  *
- * 来源：supabase.sql CREATE TABLE public.projects，共 30 列（第 4 批第 1 步
- * 已下线 5 个 AI 遗留列的 UI 映射，库列待第 2 步删除；见下）。注册表顺序
+ * 来源：supabase.sql CREATE TABLE public.projects。注册表顺序
  * 与旧 BASE_LIST_COLUMNS 一致（bid_time / result 例外，见 extra），
  * 因此按注册表派生的 toUiProject 键序与旧手写版完全相同。
  *
@@ -13,12 +12,6 @@
  * - listVisible：是否进列表查询；pdf_text 不进（全文按需拉，见 loadProjectPdfText）。
  * - extra：v0.35.0 新增列，旧库未迁移时由 ensureExtraColumns 探测，
  *   探测失败则退回旧列清单（见 stripUnavailableColumns）。
- * - 第 4 批：AI 遗留列 risk_summary / risk_points / qualification /
- *   invalid_bid_clauses / extracted_meta 已从注册表移除 —— 不再进列表查询、
- *   不再映射进 UI 对象、不再经 updateProjectFields 回写、不再进 CSV 导出；
- *   supabase.sql 建表段与第 3、4 节已不再含这 5 列，旧库删列走第 14 节
- *   （执行前先全量导出备份）。checklist 与 pdf_text / pdf_filename /
- *   pdf_parsed_at 是活数据，不受影响。
  * - enumValues：合法枚举；toUi 用它做回退，toDb 用它做守卫。
  * - toUi：DB 行 → UI 值的逐字段回退（枚举、金额、文件名清洗都在这里，
  *   不得被循环简化掉——循环只负责按注册表逐字段调用）。
@@ -28,10 +21,10 @@
  *   两者不重合：pdfText 可回写但不进列表 state；name / type / date 等
  *   只能本地乐观、不能经此通道回写（走 saveProject）。
  * - csv / csvOrder：导出 CSV 的列定义 [{ label, get? }] 与列序；
- *   无 get 时默认取 p[key] ?? ""。checklist 一字段出两列。
+ *   无 get 时默认取 p[key] ?? ""。
  */
 
-import { normalizeChecklist, stripPdfFilenameSuffix } from "./utils.js";
+import { stripPdfFilenameSuffix } from "./utils.js";
 
 const toNumberOrNull = (v) => {
   if (v === null || v === undefined || v === "") return null;
@@ -70,11 +63,7 @@ export const PROJECT_FIELDS = [
   { key: "notes", db: "notes", type: "text", required: false, listVisible: true, label: "备注", toUi: orEmpty, toDb: orNull, localPatch: true, csvOrder: 19, csv: [{ label: "备注" }] },
   { key: "deletedAt", db: "deleted_at", type: "timestamptz", required: false, listVisible: true, label: "删除时间", toUi: orNull },
   {
-    key: "checklist", db: "checklist", type: "jsonb", required: false, listVisible: true, label: "检查清单",
-    toUi: (v) => normalizeChecklist(v),
-    localPatch: true, patchable: true,
-  },
-  { key: "amountValue", db: "amount_value", type: "numeric", required: false, listVisible: true, label: "项目金额（数值）", toUi: (v) => toNumberOrNull(v), localPatch: true, patchable: true, csvOrder: 10, csv: [{ label: "项目金额（数值）" }] },
+    key: "amountValue", db: "amount_value", type: "numeric", required: false, listVisible: true, label: "项目金额（数值）", toUi: (v) => toNumberOrNull(v), localPatch: true, patchable: true, csvOrder: 10, csv: [{ label: "项目金额（数值）" }] },
   { key: "amountUnit", db: "amount_unit", type: "text", required: false, listVisible: true, label: "项目金额单位", enumValues: MONEY_UNITS, toUi: enumOr(MONEY_UNITS, "万元"), toDb: (v) => v || "万元", localPatch: true, patchable: true, csvOrder: 11, csv: [{ label: "项目金额单位" }] },
   { key: "guaranteeAmount", db: "guarantee_amount", type: "numeric", required: false, listVisible: true, label: "保证金金额", toUi: (v) => toNumberOrNull(v), localPatch: true, patchable: true, csvOrder: 12, csv: [{ label: "保证金金额" }] },
   { key: "guaranteeUnit", db: "guarantee_unit", type: "text", required: false, listVisible: true, label: "保证金单位", enumValues: MONEY_UNITS, toUi: enumOr(MONEY_UNITS, "万元"), toDb: (v) => v || "万元", localPatch: true, patchable: true, csvOrder: 13, csv: [{ label: "保证金单位" }] },
@@ -136,7 +125,7 @@ export const patchFieldMap = () =>
     PROJECT_FIELDS.filter((f) => f.patchable).map((f) => [f.key, f.db])
   );
 
-/** 导出 CSV 的列（按 csvOrder 排序；一字段可出多列，如 checklist）。 */
+/** 导出 CSV 的列（按 csvOrder 排序）。 */
 export const exportCsvColumns = () =>
   PROJECT_FIELDS.filter((f) => f.csv)
     .sort((a, b) => a.csvOrder - b.csvOrder)
@@ -168,7 +157,7 @@ export function toDbProject(dbProject) {
 
 /** UI 形态 → DB insert 载荷（cloneProject 用）。不含 id / user_id /
  * created_at / updated_at（前者 DB 生成、后两者 DB 默认值）与 deleted_at
- *（新行未删除）；status / result / 保证金状态 / 清单 / PDF 由调用方覆盖。 */
+ *（新行未删除）；status / result / 保证金状态 / PDF 由调用方覆盖。 */
 export function uiToDbInsert(uiProject) {
   const out = {};
   for (const f of PROJECT_FIELDS) {
