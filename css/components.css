@@ -631,12 +631,6 @@ body.dark .btn.danger-text.armed { background: #FF453A; }
 /* —— 列表分页"加载更多"按钮 —— */
 .load-more-btn { width: 100%; margin: var(--sp-3) 0 var(--sp-1); }
 
-.verify-btn { flex: none; padding: 4px 10px; font-size: var(--fs-xs); border-radius: 999px; min-height: 36px; }
-
-.verify-btn.verified { color: var(--tint-green-text); background: var(--tint-green-bg); }
-
-.section-collapse-btn { flex: none; padding: 4px 10px; font-size: var(--fs-xs); border-radius: 999px; min-height: 36px; }
-
 /* 同步状态：文字用深绿（约 5.9:1），圆点仍可用 --success；错误态走危险色 */
 .sync-status { color: var(--tint-green-text); }
 

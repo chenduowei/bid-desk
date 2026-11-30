@@ -1,6 +1,23 @@
 # Changelog
 
-> 版本历史记录。当前稳定版为 **v1.0.10**，以长期使用为主。
+> 版本历史记录。当前稳定版为 **v1.1.0**，以长期使用为主。
+
+## [1.1.0] - 2026-11-30
+
+### 收掉 AI 结果卡的最后一层皮：`.risk-*` / `.evidence-*` 等死样式
+
+v0.50.0 下线招标文件 AI 解析、v1.0.10 补齐清单与孤立样式之后，`css/` 里还剩一套旧「风险与条款」结果卡的样式：页面上早已没有任何节点带这些类名，浏览器只是白解析。用户原话：「既然发现了，那这批也收掉。版本号定为v1.1.0」。这版仍然只做减法，`supabase.sql` 一行不动，界面与交互零变化。
+
+- **旧风险卡样式整体删除**（`css/views.css`、`css/breakpoints.css`、`css/components.css`，共 42 条规则、净减 107 行）：
+  - 卡片骨架：`.risk-report`、`.risk-title`、`.risk-summary`、`.risk-points`、`.risk-points li`、`.risk-level`（含 `.high` / `.low`）、`.risk-head` / `.risk-head .risk-title` / `.risk-body` / `.risk-report.collapsed .risk-body` / `.risk-head .head-actions`、`.risk-title .ico`、`.risk-point-body`。
+  - 证据行：`.evidence-meta`、`.evidence-page`、`.evidence-quote`、`.evidence-state`（含 `.verified` / `.unsourced`）、`.evidence-actions`、`.evidence-actions .verify-btn`。
+  - 结论结构列表：`.struct-block`、`.struct-title`、`.struct-list`、`.struct-list li`（`renderStructList` 与风险卡同批下线；v1.0.10 已先删过同族的 `.struct-summary`）。
+  - 只服务这两个按钮的基础类：`.verify-btn`（含 `.verified`）、`.section-collapse-btn` —— 它们此前只被风险卡的「核对」与「清空 / 收起」用到，规则一删即成孤儿。
+  - 断点里的同族规则：`@media (max-width: 340px)` 的 3 条（风险标题与右侧按钮挤行）、桌面断点里的 5 条（卡片内边距、收起按钮、清空按钮 hover、要点字号）。
+- **删除前逐条核实**：`index.html`、`app.js`、`js/` 里 `risk-` / `evidence-` / `struct-` / `verify-btn` / `section-collapse-btn` 一个引用都没有（`js/ui.js` 只留一句「这些入口已于第 4 批删除」的注释）；没有逗号选择器组或焦点环分组牵连，`npm run check:css` 通过。
+- **注释同步**：`css/views.css` 头部的模块说明去掉「风险与清单」，删掉「风险报告 / AI 结果」小节头与 v0.15.0 / v0.16.0 / v0.17.0 三段空壳注释；`css/breakpoints.css` 里「风险 / 清单仍通栏」「风险与条款按钮挤行」两处历史注释改写或删除。
+- **测试**：`tests/apple-hig-v0359.test.js` 里原本钉住 `.risk-report` 中性底色的那条断言删除（标题随之去掉「风险」）；新增 `tests/v111-ai-css-purge.test.js`，钉住 CSS 里不再出现这些类名、版本全站为 `1.1.0`。
+- **文档对齐**：`package.json`、`js/utils.js`、`index.html` 两处、`sw.js`（`CACHE_NAME`）、`README.md`、`SECURITY.md`、`docs/notes.md`、`docs/todo.md` 与测试里的版本断言同步至 `v1.1.0`。
 
 ## [1.0.10] - 2026-11-30
 

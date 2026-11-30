@@ -257,7 +257,7 @@ test("v1.0.10：清单与旧版 AI 列兼容层已下线，PDF 活数据仍在",
 /* ---------------- 4. docs/todo.md 收干净 ---------------- */
 
 test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", () => {
-  assert.match(todo, /当前 \*\*v1\.0\.10\*\*/);
+  assert.match(todo, /当前 \*\*v1\.1\.0\*\*/);
   // 旧版逐条历史已删（这些标题只在 changelog 里留一份事实来源）。
   for (const gone of [
     "## v0.5.1 / v0.5.0 / v0.4.6",
@@ -280,7 +280,7 @@ test("v1.0.8：todo.md 只留索引，不再堆与 changelog 重复的历史", (
   assert.equal(todo.includes("pg_cron"), false);
   assert.match(todo, /邮件提醒：不做/);
   // 索引里仍有当前版的里程碑，且比 changelog 短。
-  assert.match(todo, /v1\.0\.10/);
+  assert.match(todo, /v1\.1\.0/);
   assert.ok(todo.split("\n").length < 40, "todo.md 应保持一屏可读完");
 });
 
