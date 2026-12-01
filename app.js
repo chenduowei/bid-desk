@@ -49,6 +49,8 @@ import { createSettings } from "./js/settings.js";
     backToLoginBtn: document.getElementById("backToLoginBtn"),
     resetPasswordMessage: document.getElementById("resetPasswordMessage"),
     themeBtn: document.getElementById("themeBtn"),
+    // v1.1.1：v1.0.8 清理角标时连这行一起删了，设置按钮（顶栏与手机端菜单）当场打不开。
+    aiSettingsBtn: document.getElementById("aiSettingsBtn"),
     exportBtn: document.getElementById("exportBtn"),
     backupBtn: document.getElementById("backupBtn"),
     restoreBtn: document.getElementById("restoreBtn"),
