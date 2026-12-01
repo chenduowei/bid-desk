@@ -31,12 +31,12 @@ const { createUi } = await import("../js/ui.js");
 
 const IDS = [
   "list", "filterResultCount", "search", "statusFilter", "resultFilter", "sortBy",
-  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc", "deadlineTip", "refundTip",
+  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc",
   "trashList", "guaranteeList", "guaranteeCount", "guaranteeTotals",
   "calendarGrid", "calendarDayList", "calendarTitle", "calendarDayTitle", "calendarView",
-  "totalCount", "registeringCount", "makingCount", "openedCount", "inTransitGuarantee",
-  "upcomingCount", "winRate", "collapseAllBtn", "offlineBanner", "backToTopBtn",
-  "goToBottomBtn", "themeBtn",
+  "totalCount", "inTransitGuarantee",
+  "upcomingCount", "winRate", "collapseAllBtn", "offlineBanner",
+  "backToTopBtn", "themeBtn",
 ];
 const elements = {};
 for (const id of IDS) elements[id] = document.getElementById(id);

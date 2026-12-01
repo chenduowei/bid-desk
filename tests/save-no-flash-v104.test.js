@@ -158,12 +158,12 @@ test("v1.0.4：回声比对 —— 同值不同型不重绘", () => {
 
 const IDS = [
   "list", "filterResultCount", "search", "statusFilter", "resultFilter", "sortBy",
-  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc", "deadlineTip", "refundTip",
+  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc",
   "trashList", "trashLimit", "guaranteeList", "guaranteeCount", "guaranteeTotals",
   "calendarGrid", "calendarDayList", "calendarTitle", "calendarDayTitle", "calendarView",
-  "totalCount", "registeringCount", "makingCount", "openedCount", "inTransitGuarantee",
+  "totalCount", "inTransitGuarantee",
   "upcomingCount", "winRate", "collapseAllBtn", "offlineBanner", "scrollProgress",
-  "backToTopBtn", "goToBottomBtn", "themeBtn",
+  "backToTopBtn", "themeBtn",
   "confirmDialog", "confirmDialogTitle", "confirmDialogMessage", "confirmDialogCancel",
   "confirmDialogOk", "confirmDialogAlt", "confirmDialogActions", "confirmDialogTyping",
   "confirmDialogPhrase", "confirmDialogInput",

@@ -181,8 +181,9 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
     bindSheetSwipeGesture(elements.trashSheet?.querySelector(".sheet-panel"), {
       onClose: closeTrashSheet,
     });
-    // 保证金清单：菜单入口 / 统计卡片打开，关闭按钮 / 遮罩 / Esc 关闭
-    elements.guaranteeMenuBtn?.addEventListener("click", openGuaranteeSheet);
+    // 保证金清单：统计卡片打开，关闭按钮 / 遮罩 / Esc 关闭
+    // v1.1.2：早先菜单里还有个 #guaranteeMenuBtn（v0.36.0 菜单精简后就没这个按钮了），
+    // 那行 null-safe 监听随之删掉；入口只剩统计卡。
     elements.guaranteeSheetClose?.addEventListener("click", closeGuaranteeSheet);
     elements.guaranteeSheet?.addEventListener("click", (event) => {
       if (event.target.closest("[data-action='close-guarantee']")) closeGuaranteeSheet();
@@ -258,13 +259,8 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       ui.showToast("订阅已停用。");
     });
 
-    // 保证金退还提醒横幅 + 保证金清单：标记已退回（共用一套更新路径）
+    // 保证金清单：标记已退回
     const handleMarkRefunded = async (event) => {
-      // v0.35.5：手机端横幅收成一行，「查看」打开保证金抽屉（逐条「标记已退还」在那里）
-      if (event.target.closest('button[data-action="open-guarantee"]')) {
-        openGuaranteeSheet();
-        return;
-      }
       const button = event.target.closest('button[data-action="mark-refunded"]');
       if (!button) return;
       const ok = await projectsApi.updateProjectFields(button.dataset.id, {
@@ -272,7 +268,6 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       });
       if (ok) ui.showToast("已标记为已退回。");
     };
-    elements.refundTip?.addEventListener("click", handleMarkRefunded);
     elements.guaranteeList?.addEventListener("click", handleMarkRefunded);
 
     // 回收站

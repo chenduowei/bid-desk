@@ -250,16 +250,6 @@ test("v0.35.7 手机端：项目名称完整回到详情区（折行不截），
   }
 });
 
-test("v0.35.7 手机端：保证金「查看」按钮文字上下居中（不再被 UA 的 flex-start 顶到上边）", () => {
-  const btn = ruleIn680(".refund-tip .refund-open-btn");
-  assert.ok(btn, "@media (max-width: 680px) 里必须有 .refund-tip .refund-open-btn");
-  assert.equal(declOf(btn, "display"), "inline-flex");
-  assert.equal(declOf(btn, "align-items"), "center");
-  assert.equal(declOf(btn, "justify-content"), "center");
-  // 行高不随父级 1.5 行高拉出半个行盒的上下留白
-  assert.equal(declOf(btn, "line-height"), "1");
-});
-
 test("v0.35.6 手机端：卡片展开时收起浮动新增按钮", () => {
   const rule = ruleIn680("body.detail-open .fab-add");
   assert.ok(rule, "@media (max-width: 680px) 里必须有 body.detail-open .fab-add");

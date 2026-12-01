@@ -1,6 +1,19 @@
 # Changelog
 
-> 版本历史记录。当前稳定版为 **v1.1.1**，以长期使用为主。
+> 版本历史记录。当前稳定版为 **v1.1.2**，以长期使用为主。
+
+## [1.1.2] - 2026-12-01
+
+### 彻底清净：收掉元素表里 9 条早期下线控件的残留
+
+用户看完 v1.1.1 的汇报后回了一句「这次彻底清净」。这一版只做减法：界面、交互、数据库零变化，`supabase.sql` 一行不动。
+
+- **元素表清理（`app.js`）**：`elements` 里删掉 9 条。7 条指向 `index.html` 里已经不存在的 id —— `guaranteeMenuBtn`（v0.36.0 菜单精简后就没了）、`deadlineTip`（v0.36.0「零横幅」）、`refundTip`（同上）、`goToBottomBtn`（v0.36.0 去掉的「回到底部」浮钮）、`registeringCount` / `makingCount` / `openedCount`（v0.36.0 统计卡 6→4）；另 2 条定义后没人读 —— `menuToggleBadge`（角标由 `js/ui.js` 直接按 id 取）、`headerSubtitle`（v0.13.1 起顶栏标语是静态文字，不再被 JS 改写）。它们都因为调用处写了 `?.` 或 `if (!el) return` 而一直安静地返回 `null`，不影响任何按钮。
+- **连带死代码**：`js/ui.js` 的 `renderDeadlineTip` 改名 `renderUpcomingBadges` 并删掉写横幅的那半段（两个临期角标保留）；`renderRefundReminder` 整段删除，`js/utils.js` 的 `getGuaranteeRefundReminders` 与 `tests/utils.test.js` 里对应的用例随之收掉；`js/drawers.js` 删掉 `guaranteeMenuBtn` 的 null-safe 监听、`refundTip` 的点击监听，以及 `handleMarkRefunded` 里只服务横幅「查看」按钮的 `open-guarantee` 分支（保证金清单自己的「标记已退还」不受影响，抽屉入口仍是统计卡）；`app.js` 删掉「回到底部」的点击监听。
+- **CSS**：删掉 `.refund-tip` / `.refund-item` / `.refund-btn` / `.refund-compact` / `.refund-open-btn` / `.refund-text` / `.refund-more` 共 7 类规则（`views.css` 与两处断点里的同族规则）与只服务提示条图标的 `.tip-ico`，`.refund-tip` 从 `border-radius` 与提示条内边距两个共享选择器组里摘掉。
+- **回归测试**（新增 `tests/v112-no-dangling-elements.test.js`，8 条）：① 元素表里每一条 `document.getElementById("x")` 的 x 都在 `index.html` 里；② 上面那 7 个名字不许再出现在 `app.js` / `js/`（注释除外）；③ 元素表里没有定义后没人读的键；④ 仍在用的关键控件（设置、导出、备份、恢复、导入、日历订阅、保证金、回收站、确认框…）都指向真实节点；⑤ 用 `app.js` 真元素表 + `index.html` 真 DOM 跑 `ui.render()`，统计与两个临期角标照常更新；⑥ 保证金抽屉仍从统计卡打开，「标记已退还」仍走原来的更新路径。反向验证过：把一条悬空引用塞回元素表，3 条当场变红。
+- **旧用例**：6 个渲染测试里手搭的 `IDS` 骨架去掉已下线的 id，`tests/css-cascade.test.js` 里钉 `.refund-tip .refund-open-btn` 的那条随按钮一起删。
+- **文档与版本**：`package.json` / `package-lock.json` / `js/utils.js` / `index.html` 两处 / `sw.js` / `README.md` / `SECURITY.md` / `docs/notes.md` / `docs/todo.md` 与 9 个测试文件里的版本断言同步至 `v1.1.2`。
 
 ## [1.1.1] - 2026-12-01
 

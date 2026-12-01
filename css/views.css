@@ -176,29 +176,6 @@
 
 .project-name { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.4; }
 
-.refund-tip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-3) 14px;
-  margin-bottom: var(--sp-3);
-  border-radius: var(--radius-md);
-  color: var(--tint-orange-text);
-  background: var(--tint-orange-bg);
-  font-size: var(--fs-md);
-  line-height: 1.55;
-}
-
-.refund-item { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-
-.refund-btn { font-size: var(--fs-xs); padding: 6px var(--sp-3); }
-
-/* v0.35.5：手机端专用的一行摘要与入口 —— 桌面端不显示（桌面仍逐条列出 + 标记已退回） */
-.refund-compact, .refund-open-btn { display: none; }
-
-.refund-text, .refund-more { font-weight: 700; }
-
 /* ---------- 回收站行 ---------- */
 .trash-head { display: flex; align-items: center; gap: var(--sp-3); padding: 13px var(--sp-4); }
 
@@ -1002,16 +979,10 @@ body.dark .settings-panel .danger-title { color: #FF453A; }
 .form-group > .field > textarea { box-shadow: none; }
 
 /* ---------- 7. 提示条：同一套低饱和柔色，圆角与卡片同一档 ---------- */
-.refund-tip, .backup-tip, .offline-banner { border-radius: 12px; }
+/* v1.1.2：保证金退还提醒横幅（.refund-tip）随 #refundTip 一起下线，这里只剩备份提示与离线横幅。 */
+.backup-tip, .offline-banner { border-radius: 12px; }
 
 .backup-tip { background: var(--surface-soft); color: var(--text); }
-
-.refund-tip { background: var(--surface-soft); color: var(--text); }
-
-.refund-tip .refund-text,
-.refund-tip .refund-compact { color: var(--tint-orange-text); }
-
-.refund-tip .refund-more { color: var(--muted); }
 
 /* ---------- 8. 项目行 / 详情：iOS 列表的字重与分隔 ---------- */
 .project-head { padding: 13px 16px; }

@@ -210,15 +210,15 @@ test("v1.0.9：删完之后抽屉模块仍能用现有 DOM 正常绑定、开关
   assert.equal(drawers.closeTop(), false, "没有抽屉开着时返回 false");
 });
 
-/* ---------------- 5. 版本号 1.1.1 全站一致 ---------------- */
+/* ---------------- 5. 版本号 1.1.2 全站一致 ---------------- */
 
-test("v1.1.1：版本号 1.1.1 全站一致（check:version 的同一事实来源）", () => {
-  assert.equal(pkg.version, "1.1.1");
-  assert.equal(APP_VERSION, "1.1.1");
-  assert.match(sw, /bid-assistant-v1\.1\.1/);
-  assert.match(changelog, /## \[1\.1\.1\]/);
-  assert.match(notes, /当前以 \*\*v1\.1\.1/);
-  assert.match(readme, /v1\.1\.1/);
-  assert.match(html, /v1\.1\.1/);
-  assert.match(document.querySelector(".settings-version").textContent, /BidDesk v1\.1\.1/);
+test("v1.1.2：版本号 1.1.2 全站一致（check:version 的同一事实来源）", () => {
+  assert.equal(pkg.version, "1.1.2");
+  assert.equal(APP_VERSION, "1.1.2");
+  assert.match(sw, /bid-assistant-v1\.1\.2/);
+  assert.match(changelog, /## \[1\.1\.2\]/);
+  assert.match(notes, /当前以 \*\*v1\.1\.2/);
+  assert.match(readme, /v1\.1\.2/);
+  assert.match(html, /v1\.1\.2/);
+  assert.match(document.querySelector(".settings-version").textContent, /BidDesk v1\.1\.2/);
 });

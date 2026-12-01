@@ -518,28 +518,6 @@ export function debounce(fn, wait = 200) {
   return debounced;
 }
 
-/**
- * 保证金退还提醒：已缴纳 + 已开标 + 开标日期 <= 今天 + 保证金金额 > 0 的项目，
- * 按开标日期升序。UI 项目用 p.date，DB 行用 p.bid_date，两者都兼容；
- * guaranteeAmount 可能是字符串，做 Number 转换。
- */
-export function getGuaranteeRefundReminders(projects, now = new Date()) {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const out = (Array.isArray(projects) ? projects : []).filter((p) => {
-    if (!p || p.guaranteeStatus !== "已缴纳" || p.status !== "已开标") return false;
-    const date = String(p.date || p.bid_date || "").slice(0, 10);
-    if (!date || date > todayStr) return false;
-    const amount = Number(p.guaranteeAmount);
-    return Number.isFinite(amount) && amount > 0;
-  });
-  out.sort((a, b) =>
-    String(a.date || a.bid_date || "").localeCompare(String(b.date || b.bid_date || ""))
-  );
-  return out;
-}
-
 /* ---------------- CSV 导入 ---------------- */
 
 export const IMPORT_CSV_HEADERS = [
@@ -1100,7 +1078,7 @@ export function expandLimitForIndex(limit, index, pageSize = PAGE_SIZE) {
 export const SNAPSHOT_KEY = "bid-assistant-projects-snapshot";
 /** v0.30.0：运行时版本号 —— 备份文件里的 version 就取它；package.json 是事实来源，
  * scripts/check-version.mjs 强制两者同步，别只改一处。 */
-export const APP_VERSION = "1.1.1";
+export const APP_VERSION = "1.1.2";
 // v0.30.0：离线快照有效期 7 天 —— 更旧的快照不再当 live 数据用（会显示过期内容还不自知）。
 export const SNAPSHOT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export function saveProjectsSnapshot(storage, projects) {

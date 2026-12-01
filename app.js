@@ -66,7 +66,6 @@ import { createSettings } from "./js/settings.js";
     settingsAccountEmail: document.getElementById("settingsAccountEmail"),
     syncStatus: document.getElementById("syncStatus"),
     headerDate: document.getElementById("headerDate"),
-    menuToggleBadge: document.getElementById("menuToggleBadge"),
     menuActionSheet: document.getElementById("menuActionSheet"),
     ptrIndicator: document.getElementById("ptrIndicator"),
     offlineBanner: document.getElementById("offlineBanner"),
@@ -95,7 +94,6 @@ import { createSettings } from "./js/settings.js";
     resultFilter: document.getElementById("resultFilter"),
     winRate: document.getElementById("winRate"),
     guaranteeTotals: document.getElementById("guaranteeTotals"),
-    headerSubtitle: document.getElementById("headerSubtitle"),
     selectModeBtn: document.getElementById("selectModeBtn"),
     collapseAllBtn: document.getElementById("collapseAllBtn"),
     selectBar: document.getElementById("selectBar"),
@@ -119,7 +117,6 @@ import { createSettings } from "./js/settings.js";
     upcomingStatCard: document.getElementById("upcomingStatCard"),
     upcomingCount: document.getElementById("upcomingCount"),
     inProgressCount: document.getElementById("inProgressCount"),
-    guaranteeMenuBtn: document.getElementById("guaranteeMenuBtn"),
     calendarMenuBtn: document.getElementById("calendarMenuBtn"),
     calendarSheet: document.getElementById("calendarSheet"),
     calendarSheetClose: document.getElementById("calendarSheetClose"),
@@ -156,17 +153,11 @@ import { createSettings } from "./js/settings.js";
     formBody: document.getElementById("formBody"),
     formSubtitle: document.getElementById("formSubtitle"),
     upcomingList: document.getElementById("upcomingList"),
-    deadlineTip: document.getElementById("deadlineTip"),
-    refundTip: document.getElementById("refundTip"),
     brandHomeBtn: document.getElementById("brandHomeBtn"),
     backToTopBtn: document.getElementById("backToTopBtn"),
-    goToBottomBtn: document.getElementById("goToBottomBtn"),
     scrollProgress: document.getElementById("scrollProgress"),
     toastWrap: document.getElementById("toastWrap"),
     totalCount: document.getElementById("totalCount"),
-    registeringCount: document.getElementById("registeringCount"),
-    makingCount: document.getElementById("makingCount"),
-    openedCount: document.getElementById("openedCount"),
     inTransitGuarantee: document.getElementById("inTransitGuarantee"),
     menuToggle: document.getElementById("menuToggle"),
     headerMenu: document.getElementById("headerMenu"),
@@ -1769,12 +1760,10 @@ import { createSettings } from "./js/settings.js";
       setViewMode("list");
       scrollTo({ top: 0, behavior: "smooth" });
     });
-    // v0.23.0：浮动按钮 —— 桌面端回顶部 / 移动端回到底部（显隐由 updateScrollUi 统一管）。
+    // v0.23.0：浮动按钮 —— 回顶部（显隐由 updateScrollUi 统一管）。
+    // v1.1.2：「回到底部」浮钮随 v0.36.0 下线，它的监听与元素表条目一并删掉。
     elements.backToTopBtn?.addEventListener("click", () =>
       scrollTo({ top: 0, behavior: "smooth" })
-    );
-    elements.goToBottomBtn?.addEventListener("click", () =>
-      scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" })
     );
     // v0.4.3：scroll 高频触发，rAF 节流后再更新进度条
     let scrollRaf = 0;

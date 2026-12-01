@@ -948,8 +948,6 @@ body.dark .btn.primary { background: #1B4A7A; box-shadow: 0 2px 8px rgba(0, 0, 0
   opacity: 0.9;
 }
 
-.tip-ico { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2.5px; flex: none; opacity: 0.85; }
-
 /* ---------- 图标在各容器里的尺寸 ---------- */
 .menu-toggle .menu-ico { width: 18px; height: 18px; display: block; }
 
