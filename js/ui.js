@@ -17,7 +17,6 @@ import {
   readSeenUpcomingSignatures,
   markUpcomingItemsSeen,
   countUnseenUpcoming,
-  getGuaranteeRefundReminders,
   getTrashRemainingDays,
   getWinRate,
   matchResult,
@@ -28,10 +27,6 @@ import {
 
 // v0.35.8：内联 SVG 图标（与 index.html 里菜单/设置同一套 1.7 线宽、24 栅格）
 const ICON = {
-  clock:
-    '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6v4.8l3.1 1.9"/>',
-  clipboard:
-    '<rect x="5.3" y="4.5" width="13.4" height="16.1" rx="2.4"/><path d="M9.1 4.5a1.6 1.6 0 0 1 1.6-1.6h2.6a1.6 1.6 0 0 1 1.6 1.6"/><path d="m8.7 11.3 1.3 1.3 2.3-2.4M8.7 16.3l1.3 1.3 2.3-2.4"/>',
   search:
     '<circle cx="10.8" cy="10.8" r="6.1"/><path d="m15.5 15.5 3.9 3.9"/>',
   close:
@@ -142,30 +137,6 @@ export function createUi(elements, getState) {
         0
       );
     }
-    if (elements.registeringCount) {
-      tweenStat(
-        elements.registeringCount,
-        "registering",
-        projects.filter((p) => p.status === "报名中").length,
-        0
-      );
-    }
-    if (elements.makingCount) {
-      tweenStat(
-        elements.makingCount,
-        "making",
-        projects.filter((p) => p.status === "制作中").length,
-        0
-      );
-    }
-    if (elements.openedCount) {
-      tweenStat(
-        elements.openedCount,
-        "opened",
-        projects.filter((p) => p.status === "已开标").length,
-        0
-      );
-    }
     if (elements.inTransitGuarantee) {
       const { inTransit } = getGuaranteeTotals(projects);
       tweenStat(elements.inTransitGuarantee, "guarantee", inTransit, 2);
@@ -197,7 +168,10 @@ export function createUi(elements, getState) {
     // 导致 HTML 里写的口号从未真正显示过；统计数本来就在统计卡片里。
   };
 
-  const renderDeadlineTip = (projects) => {
+  // v1.1.2：本函数原来还往主列表顶上写临期提示条（#deadlineTip）—— v0.36.0「零横幅」
+  // 时那个 <div> 就从 index.html 下线了，只剩一句永远走不到的 if 与元素表里的空引用。
+  // 横幅、判空分支一起删掉，函数只剩两个临期角标，名字随之改成 renderUpcomingBadges。
+  const renderUpcomingBadges = (projects) => {
     const reminderDays = getReminderDays();
     const upcoming = getUpcomingDeadlines(projects, reminderDays);
     // v0.55.1：临期角标改通知语义 —— 只亮未看事项数；点开抽屉一次即记为已看
@@ -218,23 +192,10 @@ export function createUi(elements, getState) {
       menuBadgeEl.textContent = String(unseen);
       menuBadgeEl.classList.toggle("hidden", unseen === 0);
     }
-    if (!elements.deadlineTip) return;
-    elements.deadlineTip.hidden = !upcoming.length;
-    if (upcoming.length) {
-      const first = upcoming[0];
-      const left =
-        first.days === 0 ? "今天" : `还有 ${first.days} 天`;
-      // v0.35.8：⏰ → 线性时钟图标（emoji 各平台渲染不一）
-      // v0.35.8：临近的用「今天 / 明天」，隔得远的才报日期 —— 桌面端这一条原来在 1440 上正好多出
-      // 半个字折到第二行（「天）。」孤零零一行），压掉重复的日期后一行放得下。
-      const when =
-        first.days === 0 ? "今天" : first.days === 1 ? "明天" : `${formatDateDisplay(first.date)}，${left}`;
-      elements.deadlineTip.innerHTML = `${svgIcon(ICON.clock, "ico tip-ico")}未来 ${reminderDays} 天有 ${upcoming.length} 个截止事项，最近的是「${escapeHtml(first.project.name)}」· ${escapeHtml(first.label)}（${when}）。`;
-    }
   };
 
   // v0.55.1：点开临期抽屉即把当前这批记为已看，两个角标当场消失；再跑一次
-  // renderDeadlineTip 让角标按已看集合重算（未看数归零即隐藏）。
+  // renderUpcomingBadges 让角标按已看集合重算（未看数归零即隐藏）。
   const markUpcomingSeen = () => {
     const state = getState();
     const items = getUpcomingDeadlines(state.projects, getReminderDays());
@@ -242,29 +203,7 @@ export function createUi(elements, getState) {
       typeof localStorage !== "undefined" ? localStorage : null,
       items
     );
-    renderDeadlineTip(state.projects);
-  };
-
-  /** v0.4.0：保证金退还提醒横幅（deadlineTip 下方），最多列 3 个项目 + 标记已退回 */
-  const renderRefundReminder = (projects) => {
-    const el = elements.refundTip;
-    if (!el) return;
-    const items = getGuaranteeRefundReminders(projects);
-    if (!items.length) {
-      el.hidden = true;
-      el.innerHTML = "";
-      return;
-    }
-    el.hidden = false;
-    const shown = items.slice(0, 3);
-    const more = items.length > 3 ? `等共 ${items.length} 个` : "";
-    const rows = shown
-      .map(
-        (p) =>
-          `<span class="refund-item">「${escapeHtml(p.name)}」（${escapeHtml(formatDateDisplay(p.date))}开标）<button class="btn secondary refund-btn" type="button" data-action="mark-refunded" data-id="${escapeHtml(p.id)}">标记已退回</button></span>`
-      )
-      .join("");
-    el.innerHTML = `<span class="refund-text">${svgIcon(ICON.refund, "ico tip-ico")}以下项目已开标且保证金已缴纳，跟进退还：</span><span class="refund-compact">${svgIcon(ICON.refund, "ico tip-ico")}${items.length} 笔保证金待退还</span><button class="btn secondary refund-open-btn" type="button" data-action="open-guarantee">查看</button>${rows}${more ? `<span class="refund-more">${escapeHtml(more)}</span>` : ""}`;
+    renderUpcomingBadges(state.projects);
   };
 
   const upcomingLevel = (days) =>
@@ -774,8 +713,7 @@ export function createUi(elements, getState) {
     const state = getState();
     renderStats(state.projects);
     renderUpcomingList(state.projects);
-    renderDeadlineTip(state.projects);
-    renderRefundReminder(state.projects);
+    renderUpcomingBadges(state.projects);
     renderHero();
     renderGuaranteeList(state.projects);
     syncListDom(new Set(changedIds));
@@ -1145,8 +1083,7 @@ export function createUi(elements, getState) {
     renderHeaderDate();
     renderStats(state.projects);
     renderUpcomingList(state.projects);
-    renderDeadlineTip(state.projects);
-    renderRefundReminder(state.projects);
+    renderUpcomingBadges(state.projects);
     renderList(state.projects, filters);
     renderHero();
     renderGuaranteeList(state.projects);
@@ -1186,10 +1123,10 @@ export function createUi(elements, getState) {
     if (elements.scrollProgress) {
       elements.scrollProgress.style.width = `${percent}%`;
     }
-    // v0.24.0：浮动按钮显隐 —— 下滑 200px 后现回顶部；离底部还剩 200px 以上时现回到底部。
+    // v0.24.0：浮动按钮显隐 —— 下滑 200px 后现回顶部。
     // v0.35.5：手机端「＋」同上——页顶用页头的「＋」，滚下去才现浮动新增
+    // v1.1.2：「回到底部」浮钮早随 v0.36.0 下线，这里那行显隐一并删掉。
     elements.backToTopBtn?.classList.toggle("visible", scrollY > 200);
-    elements.goToBottomBtn?.classList.toggle("visible", max - scrollY > 200 && scrollY > 200);
     elements.fabAdd?.classList.toggle("visible", scrollY > 200);
   };
 

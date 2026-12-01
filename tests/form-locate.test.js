@@ -84,12 +84,12 @@ test("选填区计数 12 → 11，且与 DOM、OPTIONAL_FIELDS 三处一致", ()
 
 const IDS = [
   "list", "filterResultCount", "search", "statusFilter", "resultFilter", "sortBy",
-  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc", "deadlineTip", "refundTip",
+  "toastWrap", "syncStatus", "upcomingList", "upcomingDesc",
   "trashList", "trashLimit", "guaranteeList", "guaranteeCount", "guaranteeTotals",
   "calendarGrid", "calendarDayList", "calendarTitle", "calendarDayTitle", "calendarView",
-  "totalCount", "registeringCount", "makingCount", "openedCount", "inTransitGuarantee",
+  "totalCount", "inTransitGuarantee",
   "upcomingCount", "winRate", "collapseAllBtn", "offlineBanner", "scrollProgress",
-  "backToTopBtn", "goToBottomBtn", "themeBtn",
+  "backToTopBtn", "themeBtn",
   "confirmDialog", "confirmDialogTitle", "confirmDialogMessage", "confirmDialogCancel",
   "confirmDialogOk", "confirmDialogAlt", "confirmDialogActions", "confirmDialogTyping",
   "confirmDialogPhrase", "confirmDialogInput",

@@ -13,7 +13,6 @@ import {
   debounce,
   parseCsvProjects,
   buildImportCsvTemplate,
-  getGuaranteeRefundReminders,
   sheetRowsToCsv,
   parseBackupPayload,
   splitRestoreRows,
@@ -270,25 +269,6 @@ test("buildImportCsvTemplate：含 BOM、表头与示例行", () => {
   assert.equal(rows.length, 1);
   assert.equal(rows[0].name, "示例项目");
   assert.equal(rows[0].amount_value, 500);
-});
-
-test("getGuaranteeRefundReminders：只返回已缴纳+已开标+已过开标日+金额>0，按开标日升序", () => {
-  const now = new Date("2026-10-14T12:00:00");
-  const projects = [
-    { name: "应提醒-早", date: "2026-10-10", status: "已开标", guaranteeStatus: "已缴纳", guaranteeAmount: 10 },
-    { name: "应提醒-今天", date: "2026-10-14", status: "已开标", guaranteeStatus: "已缴纳", guaranteeAmount: "5" },
-    { name: "未开标", date: "2026-10-10", status: "制作中", guaranteeStatus: "已缴纳", guaranteeAmount: 10 },
-    { name: "已退回", date: "2026-10-10", status: "已开标", guaranteeStatus: "已退回", guaranteeAmount: 10 },
-    { name: "未缴纳", date: "2026-10-10", status: "已开标", guaranteeStatus: "未缴纳", guaranteeAmount: 10 },
-    { name: "开标在未来", date: "2026-10-15", status: "已开标", guaranteeStatus: "已缴纳", guaranteeAmount: 10 },
-    { name: "金额为0", date: "2026-10-10", status: "已开标", guaranteeStatus: "已缴纳", guaranteeAmount: 0 },
-    { name: "金额非法", date: "2026-10-10", status: "已开标", guaranteeStatus: "已缴纳", guaranteeAmount: "abc" },
-  ];
-  assert.deepEqual(
-    getGuaranteeRefundReminders(projects, now).map((p) => p.name),
-    ["应提醒-早", "应提醒-今天"]
-  );
-  assert.deepEqual(getGuaranteeRefundReminders([], now), []);
 });
 
 test("sheetRowsToCsv：二维数组转 CSV，含逗号/引号/换行时正确转义", () => {

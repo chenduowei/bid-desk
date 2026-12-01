@@ -882,28 +882,6 @@
       font-size: var(--fs-xs);
     }
 
-  .refund-tip { align-items: center; gap: 4px 8px; padding: 7px 10px; margin-bottom: 8px; font-size: var(--fs-xs); line-height: 1.5; }
-
-  .refund-tip .refund-text,
-    .refund-tip .refund-item,
-    .refund-tip .refund-more { display: none; }
-
-  .refund-tip .refund-compact { display: inline; font-weight: 700; min-width: 0; }
-
-  /* v0.35.7：「查看」二字原来偏上 4.5px —— 浏览器给 <button> 的 UA 样式里有 align-items: flex-start，
-       这行一旦把 display 改成 inline-flex 就会把它变成真正的 flex 容器，文字按顶边堆（行高留白全落到下方）。
-       补上 align-items/justify-content 拉回居中，line-height: 1 让行盒就是文字本身，上下间距各 10px。 */
-  .refund-tip .refund-open-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      margin-left: auto;
-      padding: 4px 10px;
-      min-height: 32px;
-      font-size: var(--fs-xs);
-    }
-
   .backup-tip { padding: 7px 10px; margin-bottom: 8px; gap: 6px; font-size: var(--fs-xs); line-height: 1.5; flex-wrap: nowrap; }
 
   .backup-tip > span:first-child { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -1137,7 +1115,8 @@
   .list-panel .panel-title p { font-size: 12.5px; line-height: 1.5; }
 
   /* 提示条：手机上已收成一行，桌面同理 —— 一条一行，不再各自占两行 */
-  .refund-tip, .backup-tip { padding: 8px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; border-radius: 10px; }
+  /* v1.1.2：.refund-tip 随保证金退还横幅一起下线，只剩备份提示。 */
+  .backup-tip { padding: 8px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; border-radius: 10px; }
 
   .backup-tip { align-items: center; }
 
@@ -1157,10 +1136,6 @@
     }
 
   .backup-tip #backupTipClose:hover { background: rgba(60, 60, 67, 0.1); color: var(--text); }
-
-  .refund-tip { gap: 6px 10px; }
-
-  .refund-tip .refund-btn { padding: 4px 10px; min-height: 28px; }
 
   .backup-tip .btn { padding: 5px 12px; min-height: 30px; font-size: 12.5px; }
 

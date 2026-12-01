@@ -1,6 +1,6 @@
 # 待办清单
 
-> 当前 **v1.1.1**（2026-12-01）。版本历史见 `docs/changelog.md`，代码与运维要点见 `docs/notes.md`。
+> 当前 **v1.1.2**（2026-12-01）。版本历史见 `docs/changelog.md`，代码与运维要点见 `docs/notes.md`。
 > 本文只留「还没做的」和「明确不做的」；已完成的只列一行索引，逐条细节以 `docs/changelog.md` 为唯一事实来源，避免两份记录互相打架。
 
 ## 还没做
@@ -17,6 +17,7 @@
 ## 已完成的里程碑（细节见 `docs/changelog.md`）
 
 - **已移除（v0.50.0）**：招标文件 AI 解析、废标检查清单的 AI 生成、企业资质对照。招标全文是活数据，保留。
+- **v1.1.2**：彻底清净 —— 收掉 `app.js` 元素表里 7 条指向已下线 id 的空引用与 2 条没人读的条目，连带删掉临期 / 退还横幅的死分支、`.refund-*` 死样式与 `getGuaranteeRefundReminders`；新增 `tests/v112-no-dangling-elements.test.js` 钉住「元素表无悬空 id、无死条目」。
 - **v1.1.1**：修回归 —— 设置按钮点不开（v1.0.8 误删了 `app.js` 元素表里的 `aiSettingsBtn`），顺手收掉备份里读已下线勾选框的悬空引用；新增 `tests/v111-settings-open.test.js` 钉住整条开窗路径。
 - **v1.1.0**：收掉旧「风险与条款」AI 结果卡的 42 条死样式（`.risk-*` / `.evidence-*` / `.struct-*` / `.verify-btn` / `.section-collapse-btn`，含两个断点里的同族规则），界面、交互与数据库零变化。
 - **v1.0.10**：彻底删除废标检查清单前端、旧版 AI 列剥离兼容层、孤立的清单 / 证据行 CSS、邮件提醒的 Edge Function 目录与说明文档。
