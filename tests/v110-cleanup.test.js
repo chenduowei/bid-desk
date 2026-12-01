@@ -172,14 +172,14 @@ test("v1.0.10：supabase.sql 不动（checklist 列与第 14 节删列段都在�
 
 /* ---------------- 6. 版本号全站一致 ---------------- */
 
-test("v1.1.0：版本号 1.1.0 全站一致（check:version 的同一事实来源）", () => {
-  assert.equal(pkg.version, "1.1.0");
-  assert.equal(utils.APP_VERSION, "1.1.0");
-  assert.match(read("../sw.js"), /bid-assistant-v1\.1\.0/);
-  assert.match(read("../docs/changelog.md"), /## \[1\.1\.0\]/);
-  assert.match(read("../README.md"), /v1\.1\.0/);
-  assert.match(read("../SECURITY.md"), /v1\.1\.0/);
-  assert.match(read("../docs/todo.md"), /当前 \*\*v1\.1\.0\*\*/);
-  assert.match(read("../docs/notes.md"), /当前以 \*\*v1\.1\.0/);
-  assert.match(html, /v1\.1\.0/);
+test("v1.1.1：版本号 1.1.1 全站一致（check:version 的同一事实来源）", () => {
+  assert.equal(pkg.version, "1.1.1");
+  assert.equal(utils.APP_VERSION, "1.1.1");
+  assert.match(read("../sw.js"), /bid-assistant-v1\.1\.1/);
+  assert.match(read("../docs/changelog.md"), /## \[1\.1\.1\]/);
+  assert.match(read("../README.md"), /v1\.1\.1/);
+  assert.match(read("../SECURITY.md"), /v1\.1\.1/);
+  assert.match(read("../docs/todo.md"), /当前 \*\*v1\.1\.1\*\*/);
+  assert.match(read("../docs/notes.md"), /当前以 \*\*v1\.1\.1/);
+  assert.match(html, /v1\.1\.1/);
 });

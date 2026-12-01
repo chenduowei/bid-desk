@@ -1,6 +1,18 @@
 # Changelog
 
-> 版本历史记录。当前稳定版为 **v1.1.0**，以长期使用为主。
+> 版本历史记录。当前稳定版为 **v1.1.1**，以长期使用为主。
+
+## [1.1.1] - 2026-12-01
+
+### 修回归：设置按钮点不开（v1.0.8 清角标时删过头的一行）
+
+用户报「设置菜单打不开了」。顶栏「设置」与手机端 ☰ 菜单里的「设置」都点不出弹窗，其他一切正常。根因只有一行：v1.0.8 收 `aiSettingsBtn` 角标时，连带把 `app.js` 元素表里的 `aiSettingsBtn: document.getElementById("aiSettingsBtn"),` 一起删了，`js/settings.js` 里 `elements.aiSettingsBtn?.addEventListener("click", openSettingsSheet)` 于是挂到 `undefined` 上 —— 可选链把错误吞了，按钮只是安静地什么都不做。
+
+- **补回元素表那一行**（`app.js`）：位置在 `themeBtn` 之后，与 `index.html` 里按钮的排布一致。顶栏按钮与手机端菜单项（`data-menu-target="aiSettingsBtn"` → 点原按钮）同时恢复。
+- **顺手核查其它漏引用**：逐个对了 `app.js`、`js/settings.js`、`js/drawers.js`、`js/ui.js`、`js/projects.js`、`js/auth.js`、`js/data-io.js`、`js/fields.js` 里全部 `elements.<key>` 读取与元素表定义、`index.html` 的 id。除上面那一处，只发现一处同类悬空引用：`js/data-io.js` 的备份还在读 v0.51.0 随招标解析一起下线的「含招标全文」勾选框（`elements.backupIncludePdfText`，恒为 `undefined`）—— 改成直接调 `projectsApi.exportBackup()`，走的仍是默认口径（不带全文），备份文件不变。其余按钮与菜单项均对得上。
+- **回归测试**（新增 `tests/v111-settings-open.test.js`，8 条）：从 `app.js` 源码里取出元素表字面量、按 app 的真实方式建元素表，再喂给 `js/settings.js` —— 点 `#aiSettingsBtn` 真的打开 `#settingsSheet`（移除 `hidden`），关闭按钮与遮罩都能关上；手机端菜单项也能打开；另钉住 `index.html` 的 `#aiSettingsBtn`、`data-menu-target` 指回真实节点、`js/` 里每个 `elements.<key>` 都在元素表里有定义。把 `app.js` 那行临时删掉跑一遍，5 条当场变红，确认这根钉子咬得住。
+- **旧断言修正**：`tests/v108-docs-and-reminders.test.js` 里 `assert.doesNotMatch(app, /aiSettingsBtn/)` 是这次回归被放行的原因（它当时想钉「角标代码别再回来」，结果把元素表那行也钉死了）。改成「只允许元素表一行、且必须是那一行」，角标旧代码仍不许回来。
+- **文档对齐**：`package.json`、`js/utils.js`、`index.html` 两处、`sw.js`（`CACHE_NAME`）、`README.md`、`SECURITY.md`、`docs/notes.md`、`docs/todo.md` 与测试里的版本断言同步至 `v1.1.1`；`package-lock.json` 的根 `version` 从停在 `1.0.7` 的老值一并跟上。
 
 ## [1.1.0] - 2026-11-30
 
