@@ -35,6 +35,18 @@ globalThis.localStorage = {
 };
 const { createUi } = await import("../js/ui.js");
 
+// v1.1.2 回归：夹具日期别写死——“最近截止”只算今天起的截止项，写死的开标日一过
+// （2026-12-02），.deadline-line 就不渲染，这个测试会在 2026-12-04 起一直挂。
+// 改成相对今天算，永远有未到期的截止项。
+const daysFromNow = (n) => {
+  const t = new Date();
+  t.setDate(t.getDate() + n);
+  const y = t.getFullYear();
+  const m = String(t.getMonth() + 1).padStart(2, "0");
+  const d = String(t.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
 const IDS = [
   "list", "filterResultCount", "search", "statusFilter", "resultFilter", "sortBy",
   "toastWrap", "syncStatus", "upcomingList", "upcomingDesc",
@@ -74,7 +86,7 @@ const ui = createUi(elements, () => state);
 
 const project = (over = {}) => ({
   id: "p1",
-  date: "2026-12-02",
+  date: daysFromNow(3),
   bidTime: "09:30",
   type: "房建工程",
   name: "某市人民医院综合楼",
@@ -86,7 +98,7 @@ const project = (over = {}) => ({
   status: "制作中",
   notes: "需要现场踏勘",
   result: "",
-  registrationDeadline: "2026-11-28",
+  registrationDeadline: daysFromNow(1),
   ...over,
 });
 
