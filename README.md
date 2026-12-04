@@ -1,6 +1,12 @@
 # 📋 投标工作台 · BidDesk
 
+[![CI](https://github.com/chenduowei/bid-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/chenduowei/bid-desk/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/chenduowei/bid-desk)](https://github.com/chenduowei/bid-desk/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > 帮你把工程投标管在一个地方：项目、开标时间、保证金，一个都不少。
+
+在线用 👉 [https://chenduowei.vercel.app/](https://chenduowei.vercel.app/)（打开是登录页）
 
 ![主界面（桌面，含倒计时英雄区）](docs/screenshots/desktop.png)
 
@@ -22,18 +28,50 @@
 
 更多截图见 [`docs/screenshots/`](docs/screenshots/)。
 
-## 🚀 怎么用
+## 🛠 技术栈
 
-在线看看：<https://chenduowei.vercel.app/>（打开是登录页）
+- **零构建**：原生 JavaScript + HTML + CSS，没有打包步骤，改完直接能看
+- **PWA**：可装到手机桌面，离线也能打开（`manifest.json` + `sw.js`）
+- **Supabase**：项目、提醒、保证金这些数据都存在你自己的 Supabase 里，别人看不到
+- **Vercel**：线上部署，推送即上线
+- **测试**：Node 22 自带 `node --test`，352 个测试，推送到 main 自动跑（见 `.github/workflows/ci.yml`）
 
-想自己搭一个：
+## 🚀 自己搭一个
 
 1. 复制 `supabase-config.example.js` 为 `supabase-config.js`，填上你自己的 Supabase 地址和 key
 2. 在 Supabase 里执行一次 `supabase.sql` 建表
-3. 用 Vercel 部署，或者本地用静态服务器打开
+3. 用 Vercel 部署，或者本地用静态服务器打开 `index.html`
 
-数据存在你自己的 Supabase 里，别人看不到。
+本地开发：
+
+```bash
+git clone https://github.com/chenduowei/bid-desk.git
+cd bid-desk
+npm ci
+npm test        # 跑 352 个测试
+npm run build   # 生成 supabase-config.js（需要先配好环境变量）
+```
+
+## 🧭 目录结构
+
+```text
+.
+├── index.html        # 入口页面
+├── app.js            # 主逻辑
+├── js/ css/ assets/  # 页面脚本、样式、图片
+├── api/              # Vercel Serverless 接口
+├── supabase.sql      # 建表 SQL（在 Supabase 执行一次）
+├── supabase-config.example.js  # 配置模板，照着填自己的
+├── tests/            # 352 个测试（node --test）
+├── docs/             # 截图、变更记录、迁移说明
+├── vercel.json       # Vercel 部署配置
+└── manifest.json sw.js  # PWA 清单与离线缓存
+```
+
+## 📜 许可
+
+MIT（见 `LICENSE`）。自己用、改着用都行，改了不用告诉我。
 
 ---
 
-当前版本 v1.1.2
+当前版本 **v1.1.2**。想提建议或报问题，直接开 [Issue](https://github.com/chenduowei/bid-desk/issues)。
