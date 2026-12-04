@@ -74,4 +74,4 @@ MIT（见 `LICENSE`）。自己用、改着用都行，改了不用告诉我。
 
 ---
 
-当前版本 **v1.1.2**。想提建议或报问题，直接开 [Issue](https://github.com/chenduowei/bid-desk/issues)。
+当前版本 v1.1.2。想提建议或报问题，直接开 [Issue](https://github.com/chenduowei/bid-desk/issues)。
