@@ -2,6 +2,8 @@
 #
 # 仓库已有 package-lock.json，故用 npm ci。
 # 测试为 node --test，依赖由 npm ci 按 lockfile 安装。
+# 每周定时再跑一次：日期夹具过期、依赖悄悄变化这类「没人推送也会坏」的问题，
+# 只靠 push/PR 触发永远不会自己暴露（2026-12-15 的 v112 夹具就是这样红了没人知道）。
 name: CI
 
 on:
@@ -9,6 +11,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # 每周一 09:00（北京时间）= 01:00 UTC
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
 
 jobs:
   test:
