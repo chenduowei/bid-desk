@@ -12,9 +12,7 @@ import {
 
 export function createDataIo({ elements, getState, ui, projectsApi, loadSheetJS }) {
   // v0.8.0：一键备份（直接拉 Supabase 全量，含回收站）+ 30 天备份提醒
-  // v0.35.0：默认不带招标全文（pdf_text 每项最多 20 万字，几十项就几十 MB）；
-  // v1.1.1：“含招标全文”勾选框在 v0.51.0 随招标解析一起下线，这里不再读那个不存在的
-  // 节点（原来恒为 undefined），直接走 exportBackup 的默认值（不带全文）。
+  // 备份默认全保真（含招标全文，见 projects.js exportBackup）：灾难恢复不能是残缺的。
   const runBackup = async () => {
     const ok = await projectsApi.exportBackup();
     if (ok) elements.backupTip?.classList.add("hidden");
