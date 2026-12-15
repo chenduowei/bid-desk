@@ -438,6 +438,8 @@ import { createSettings } from "./js/settings.js";
 
   // v0.11.0：SheetJS 懒加载——只在用户第一次导入 .xlsx 时才拉 CDN 库（带 SRI），
   // 首屏不再背这个解析库；失败则回落提示改用 CSV。
+  // 版本钉 0.20.3（SheetJS 官方 CDN）：旧 0.18.5 有已知的原型污染 / ReDoS 漏洞，
+  // 而这里是在已登录页面里解析外部 Excel 文件，不能用带病版本。SRI 按官方文件实测。
   let sheetJsLoading = null;
   const loadSheetJS = () => {
     if (window.XLSX) return Promise.resolve(true);
@@ -445,9 +447,9 @@ import { createSettings } from "./js/settings.js";
       sheetJsLoading = new Promise((resolve) => {
         const script = document.createElement("script");
         script.src =
-          "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
         script.integrity =
-          "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";
+          "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT";
         script.crossOrigin = "anonymous";
         script.onload = () => resolve(true);
         script.onerror = () => {
@@ -460,27 +462,22 @@ import { createSettings } from "./js/settings.js";
     return sheetJsLoading;
   };
 
-  // v0.35.0：Supabase SDK 改为仓库内 vendor 文件（首屏不再挂境外 CDN，国内网络也不至于白屏）；
-  // vendor 文件没加载成功时才回退 jsdelivr 一次，两个都失败才是“依赖加载失败”。
-  const SUPABASE_CDN =
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js";
-  const SUPABASE_SRI =
-    "sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+";
-  let supabaseCdnLoading = null;
+  // v0.35.0：Supabase SDK 改为仓库内 vendor 文件（首屏不再挂境外 CDN，国内网络也不至于白屏）。
+  // 静态标签没加载成功时，同源 vendor 路径再动态重试一次（不再回退境外 CDN，
+  // CSP 的 script-src 因此可以收窄到只剩 SheetJS 官方源）；重试也失败才是“依赖加载失败”。
+  let supabaseRetryLoading = null;
   const ensureSupabase = async () => {
     if (window.supabase) return true;
-    if (!supabaseCdnLoading) {
-      supabaseCdnLoading = new Promise((resolve) => {
+    if (!supabaseRetryLoading) {
+      supabaseRetryLoading = new Promise((resolve) => {
         const script = document.createElement("script");
-        script.src = SUPABASE_CDN;
-        script.integrity = SUPABASE_SRI;
-        script.crossOrigin = "anonymous";
+        script.src = "./vendor/supabase-2.117.3.min.js";
         script.onload = () => resolve(Boolean(window.supabase));
         script.onerror = () => resolve(false);
         document.head.appendChild(script);
       });
     }
-    return supabaseCdnLoading;
+    return supabaseRetryLoading;
   };
 
   // v0.12.0：数据进出模块实例（绑定在 bindEvents 内调用 dataIo.bindDataIo()）
