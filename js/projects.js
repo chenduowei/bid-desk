@@ -1288,6 +1288,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       expired,
       expiresAt: row.expires_at || null,
       lastReadAt: row.last_read_at || null,
+      createdAt: row.created_at || null,
     };
   }
   async function createCalendarToken() {
