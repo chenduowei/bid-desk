@@ -22,6 +22,7 @@ export const PULL_REFRESH_THRESHOLD_PX = 70;
  * 下滑关闭判定（纯函数）。dy 为向下位移（px），durationMs 为本次滑动耗时。
  * 关：dy >= 80；或 dy >= 40 且速度够快（快速甩动）；其余回弹（不关）。
  */
+/** @param {any} [opts] */
 export function shouldCloseSheetOnSwipe(
   { dy, durationMs, thresholdPx = SHEET_SWIPE_CLOSE_THRESHOLD_PX } = {}
 ) {
@@ -41,6 +42,7 @@ export function shouldCloseSheetOnSwipe(
  * 下拉刷新触发条件（纯函数）。只在页面已到顶（scrollTop 为 0）且
  * 下拉距离达到阈值时触发；已滚下去时下拉只是普通滚动，不刷新。
  */
+/** @param {any} [opts] */
 export function shouldTriggerPullRefresh(
   { scrollTop, pullDistance, thresholdPx = PULL_REFRESH_THRESHOLD_PX } = {}
 ) {
@@ -74,6 +76,7 @@ const getTouchY = (event) => {
  * @param {Element} panelEl 面板（.drawer-panel / .sheet-panel）
  * @param {{ onClose: () => void }} options
  */
+/** @param {any} panelEl @param {any} [opts] */
 export function bindSheetSwipeGesture(panelEl, { onClose } = {}) {
   if (!panelEl || typeof onClose !== "function") return () => {};
   let startY = null;
@@ -175,6 +178,7 @@ export function bindSheetSwipeGesture(panelEl, { onClose } = {}) {
  * 显示“松开刷新”，松手触发一次 onRefresh；不够阈值只收起指示器，不刷新。
  * @param {{ onRefresh: () => void | Promise<void>, indicatorEl?: Element }} options
  */
+/** @param {any} [opts] */
 export function bindPullToRefresh({ onRefresh, indicatorEl } = {}) {
   if (typeof onRefresh !== "function" || typeof window === "undefined")
     return () => {};

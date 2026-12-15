@@ -47,7 +47,10 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
   };
 
   /* ---------------- 日历订阅 ---------------- */
-  const calendarUrl = (token) => `${window.location.origin}/api/calendar?token=${token}`;
+  // 国内镜像等静态部署没有 /api/calendar 时，配置 calendarOrigin 指向
+  // 主站（Vercel）源，订阅链接仍走主站接口；未配置则用当前源。
+  const calendarUrl = (token) =>
+    `${window.SUPABASE_CONFIG?.calendarOrigin || window.location.origin}/api/calendar?token=${encodeURIComponent(token)}`;
   // 新令牌的本地元信息与 createCalendarToken 写入的 expires_at 一致，免得为了显示再查一次。
   const calendarInfoForNewToken = (token) => ({
     token,

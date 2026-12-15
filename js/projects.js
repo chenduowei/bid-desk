@@ -30,6 +30,7 @@ import {
   toUiProject,
   toDbProject,
   uiToDbInsert,
+  pickKnownColumns,
 } from "./fields.js";
 import { isValidCalendarToken } from "./ics.js";
 
@@ -107,8 +108,6 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
   }
 
   async function loadProjects() {
-    const client = getClient();
-    const state = getState();
     ui.setSyncStatus("正在同步…");
     await ensureExtraColumns();
     // 分页拉取：Supabase 默认单次上限 1000 条，全量 select 会静默丢数据。
@@ -1111,7 +1110,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       // 旧库没有 bid_time / result 列时，备份里带的这两列要去掉，否则整批 upsert 报错。
       await ensureExtraColumns();
       // 第 12 节 D：旧备份里的 bidding_company 可能缺失或为空白，数据库 CHECK 要求 trim() > 0，统一归一化为 '未填写'。
-      const writeRows = rows.map(stripUnavailableColumns).map((row) => ({
+      const writeRows = rows.map(pickKnownColumns).map(stripUnavailableColumns).map((row) => ({
         ...row,
         bidding_company: String(row.bidding_company || "").trim() || "未填写",
       }));
