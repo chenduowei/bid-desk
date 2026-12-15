@@ -541,6 +541,15 @@
         <p class="field-hint">重置账户将删除全部项目（含回收站）与通知记录，不可恢复。</p>
         <button id="resetAccountBtn" class="btn danger-text" type="button">重置账户</button>
       </div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-row-main">
+            <div class="settings-row-label">诊断信息</div>
+            <div class="settings-row-desc">最近的错误记录只存在本机。遇到白屏或按钮没反应时，复制发给维护者定位。</div>
+          </div>
+          <button id="diagnosticsBtn" class="btn secondary" type="button">复制诊断</button>
+        </div>
+      </div>
       <!-- v0.35.5：手机页头不再单占一行显示版本号（省 28px），版本挪到这里 -->
       <p class="settings-version">投标工作台 · BidDesk v1.1.2</p>
     </section>
@@ -607,6 +616,7 @@
           <input id="calendarUrlInput" type="text" readonly />
         </div>
         <p id="calendarMeta" class="field-hint"></p>
+        <p id="calendarSyncHint" class="field-hint hidden" role="status"></p>
         <p id="calendarExpiringHint" class="field-hint calendar-expiring-hint hidden" role="status">
           <span id="calendarExpiringText"></span>
           <button id="calendarExpiringRegenBtn" class="btn-text calendar-expiring-action" type="button">重新生成</button>
