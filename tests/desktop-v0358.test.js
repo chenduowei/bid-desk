@@ -53,32 +53,9 @@ const state = {
   calSelected: "2026-11-19",
   offlineSnapshot: false,
 };
-const ui = createUi(elements, () => state);
+createUi(elements, () => state);
 
-const project = (over = {}) => ({
-  id: "p1",
-  date: "2026-11-25",
-  bidTime: "",
-  type: "房建工程",
-  name: "某市人民医院综合楼",
-  biddingCompany: "青海一建",
-  contact: "张三",
-  status: "制作中",
-  notes: "",
-  result: "",
-  ...over,
-});
 
-const render = () => {
-  elements.search.value = "";
-  for (const sel of [elements.statusFilter, elements.resultFilter]) {
-    for (const opt of sel.querySelectorAll("option")) {
-      if (opt.getAttribute("value") === "all") opt.setAttribute("selected", "");
-      else opt.removeAttribute("selected");
-    }
-  }
-  ui.render();
-};
 
 
 

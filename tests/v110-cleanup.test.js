@@ -24,7 +24,6 @@ const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 const exists = (path) => fs.existsSync(new URL(path, import.meta.url));
 
 const app = read("../app.js");
-const uiJs = read("../js/ui.js");
 const utilsJs = read("../js/utils.js");
 const projectsJs = read("../js/projects.js");
 const fieldsJs = read("../js/fields.js");
