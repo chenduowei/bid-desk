@@ -84,6 +84,67 @@ export function getCalendarTokenExpiryNotice(
   return { level: "soon", daysLeft };
 }
 
+/** 日历 App 超过多少天没读取订阅链接，视为同步可能已失效。
+ * 苹果日历默认每周拉取一次，阈值必须大于 7 天，否则正常用户也会被误报。 */
+export const CALENDAR_SYNC_STALE_DAYS = 8;
+
+/**
+ * 日历同步健康提示：订阅链接生成后日历 App 应定期拉取，last_read_at 长时间
+ * 不更新说明订阅可能已被删 / 链接没添加成功，开标提醒会静默失效。
+ * - 从未读取且令牌生成已超过 1 天 → { level: "never" }（刚生成不吓人）；
+ * - 最近读取超过 staleDays 天 → { level: "stale", days }；
+ * - 其余（刚同步过、时间非法）→ null，不打扰。
+ */
+export function getCalendarSyncNotice(
+  lastReadAt,
+  createdAt,
+  now = new Date(),
+  staleDays = CALENDAR_SYNC_STALE_DAYS
+) {
+  const dayMs = 24 * 3600 * 1000;
+  if (!lastReadAt) {
+    const created = createdAt ? new Date(createdAt) : null;
+    if (!created || Number.isNaN(created.getTime())) return null;
+    return now.getTime() - created.getTime() > dayMs
+      ? { level: "never" }
+      : null;
+  }
+  const last = new Date(lastReadAt);
+  if (Number.isNaN(last.getTime())) return null;
+  const days = Math.floor((now.getTime() - last.getTime()) / dayMs);
+  return days > staleDays ? { level: "stale", days } : null;
+}
+
+/** 本地诊断日志的 localStorage 键（只存本机，不上传）。 */
+export const DIAGNOSTICS_KEY = "bid-desk-diagnostics";
+
+/** 本地诊断日志上限（条）：只留最近的，防 localStorage 无限涨。 */
+export const DIAGNOSTICS_CAP = 20;
+
+/** 把一条错误记录追加进诊断列表（纯函数）：截断消息、封顶条数。 */
+export function appendDiagnostic(list, entry, cap = DIAGNOSTICS_CAP) {
+  const safe = Array.isArray(list) ? list : [];
+  const item = {
+    time: entry?.time || new Date().toISOString(),
+    message: String(entry?.message || "未知错误").slice(0, 300),
+    source: String(entry?.source || "").slice(0, 200),
+  };
+  return [...safe, item].slice(-cap);
+}
+
+/** 诊断列表 → 可复制的纯文本（设置里「复制诊断信息」用）。 */
+export function formatDiagnostics(list, version = "") {
+  const items = Array.isArray(list) ? list : [];
+  const head = `BidDesk 诊断信息${version ? `（v${version}）` : ""}，共 ${items.length} 条`;
+  if (!items.length) return `${head}\n（暂无错误记录）`;
+  return [
+    head,
+    ...items.map(
+      (i) => `- ${i.time} ${i.message}${i.source ? ` @ ${i.source}` : ""}`
+    ),
+  ].join("\n");
+}
+
 /** timestamptz → “2027年5月6日 09:13”；非法或空返回 ""。 */
 export function formatDateTimeDisplay(value) {
   if (!value) return "";
