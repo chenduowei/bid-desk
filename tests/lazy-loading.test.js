@@ -28,6 +28,9 @@ test("懒加载守卫：首页没有 SheetJS 常驻脚本标签", () => {
 });
 
 test("懒加载守卫：SheetJS 按需加载仍带 SRI（loadSheetJS）", () => {
-  assert.ok(appJs.includes("cdn.jsdelivr.net/npm/xlsx@0.18.5"));
-  assert.ok(appJs.includes("sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"));
+  // 0.20.3 官方 CDN：旧 0.18.5 有已知原型污染 / ReDoS 漏洞，不许退回去。
+  assert.ok(appJs.includes("cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"));
+  assert.ok(appJs.includes("sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"));
+  assert.ok(!appJs.includes("xlsx@0.18.5"), "带病旧版 SheetJS 不许回来");
+  assert.ok(!appJs.includes("cdn.jsdelivr.net"), "jsDelivr 已无人用，CSP 已收窄");
 });
