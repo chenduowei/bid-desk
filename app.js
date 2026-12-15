@@ -5,7 +5,7 @@
  * js/ai-extract.js 均已删除）；v1.0.10 起废标检查清单的前端也一并下线，
  * 项目卡片只保留台账字段与截止时间。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic, getCalendarSyncNotice } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, debounce, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic, getCalendarSyncNotice } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";

@@ -19,3 +19,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Playwright 产物
+test-results/
+playwright-report/
+dist-static/

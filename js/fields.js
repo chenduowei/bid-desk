@@ -35,14 +35,12 @@ const enumOr = (values, fallback) => (v) =>
   values.includes(v) ? v : fallback;
 const orEmpty = (v) => v || "";
 const orNull = (v) => v || null;
-const nonEmptyArrayOrNull = (v) =>
-  Array.isArray(v) && v.length ? v : null;
-
 const MONEY_UNITS = ["元", "万元"];
 const GUARANTEE_STATUSES = ["未缴纳", "已缴纳", "已退回", "已没收"];
 const PROJECT_STATUSES = ["报名中", "制作中", "已开标"];
 const RESULTS = ["已中标", "未中标"];
 
+/** @type {any[]} 字段注册表（形状见文件头注释） */
 export const PROJECT_FIELDS = [
   { key: "id", db: "id", type: "uuid", required: false, listVisible: true, label: "ID" },
   { key: null, db: "user_id", type: "uuid", required: false, listVisible: true, label: "用户" },
@@ -165,6 +163,17 @@ export function uiToDbInsert(uiProject) {
     const value = uiProject[f.key];
     out[f.db] =
       typeof f.toDb === "function" ? f.toDb(value, uiProject) : (value ?? null);
+  }
+  return out;
+}
+
+/** 备份恢复白名单：只保留注册表里的列。旧备份可能带已下线的列
+ * （已下线清单列 / AI 五列），新装基线库里没有这些列，整行写入会整批报错；
+ * 按注册表过滤后，旧备份也能恢复进新库。 */
+export function pickKnownColumns(row) {
+  const out = {};
+  for (const f of PROJECT_FIELDS) {
+    if (f.db in row) out[f.db] = row[f.db];
   }
   return out;
 }

@@ -13,7 +13,6 @@ import {
   getGuaranteeTotals,
   getNextDeadline,
   getUpcomingDeadlines,
-  upcomingItemSignature,
   readSeenUpcomingSignatures,
   markUpcomingItemsSeen,
   countUnseenUpcoming,
@@ -237,7 +236,7 @@ export function createUi(elements, getState) {
     elements.upcomingList.innerHTML = upcoming
       .map(({ project, label, date, days, time }) => {
         const level = upcomingLevel(days);
-        const [y, m, d] = String(date).split("-");
+        const [, m, d] = String(date).split("-");
         const labelText =
           days === 0 ? "今日截止" : days === 1 ? "明日截止" : `${days} 天后`;
         // v0.55.0 mobile-polish C5：元信息行日期去年份（"11月27日"，复用卡片副行同款
@@ -330,11 +329,6 @@ export function createUi(elements, getState) {
         ? `<div class="deadline-line">最近截止：${escapeHtml(next.label)} · ${escapeHtml(formatDateDisplay(next.date))}${next.days === 0 ? "（今天）" : `（还有 ${next.days} 天）`}</div>`
         : "";
       // 4 个截止时间（选填，有则显示）
-      // v0.4.0：列表不再拉 pdf_text 全文，只显示文件名 + 保存日期
-      const pdfHtml =
-        p.pdfFilename || p.pdfParsedAt
-          ? `<div class="pdf-saved">已保存招标文件：${escapeHtml(p.pdfFilename || "未命名")}${p.pdfParsedAt ? ` · ${escapeHtml(formatDateDisplay(String(p.pdfParsedAt).slice(0, 10)))}` : ""}</div>`
-          : "";
       // v0.5.0：iOS 定义列表 —— label 左、value 右、hairline 分隔
       const kv = (label, valueHtml, cls = "") =>
         `<div class="kv-row${cls ? ` ${cls}` : ""}"><span class="kv-label">${label}</span><span class="kv-value">${valueHtml}</span></div>`;
@@ -354,14 +348,6 @@ export function createUi(elements, getState) {
       // （招标单位 / 金额 / 保证金已删，截止全空时不渲染空列表）。
       // v0.35.0：项目状态改成可点即改的三选一（不用再展开表单、滚到状态下拉、再保存）；
       // 开标时间带出时刻；中标结果有值时才占一行。
-      const STATUS_OPTIONS = ["报名中", "制作中", "已开标"];
-      const statusQuick =
-        `<span class="status-quick" role="group" aria-label="修改项目状态">` +
-        STATUS_OPTIONS.map(
-          (s) =>
-            `<button type="button" class="status-chip${s === p.status ? " active" : ""}" data-action="set-status" data-id="${escapeHtml(p.id)}" data-status="${s}" aria-pressed="${s === p.status ? "true" : "false"}" title="改为${s}">${s}</button>`
-        ).join("") +
-        `</span>`;
       const resultVal = p.result
         ? `<span class="badge ${p.result === "已中标" ? "success" : "danger"}">${escapeHtml(p.result)}</span>`
         : "待定";
@@ -418,7 +404,6 @@ export function createUi(elements, getState) {
     const expanded = expandedIds && expandedIds.has(p.id);
     // v0.30.0：折叠卡片不生成详情 HTML，展开时再由 fillProjectDetails 补填。
     const detailsHtml = expanded ? buildDetailsHtml(p) : "";
-    const cd = countdownCell(p);
     const dateShort = shortDateDisplay(p.date);
     // v0.35.6：手机端元信息行只剩「日期开标 · 类型」，投标公司包在 .project-sub-company 里
     // 由手机端隐去——它原来总被截成「青海一建…」，省略号比不显示更难看；公司仍能在详情里看。
@@ -620,7 +605,6 @@ export function createUi(elements, getState) {
   // v0.36.2：蓝图指挥舱英雄区（最近一场开标 + 秒级定时器生命周期）
   let heroTimerId = null;
   let heroTargetMs = 0;
-  let heroProjectId = null;
 
   const stopHeroTimer = () => {
     if (heroTimerId) {
@@ -675,7 +659,6 @@ export function createUi(elements, getState) {
       // 统计卡与列表已能说明状态）；定时器停掉，目标与项目 id 清空待下次重填。
       stopHeroTimer();
       heroTargetMs = 0;
-      heroProjectId = null;
       hero.classList.add("is-empty");
       hero.classList.remove("is-urgent");
       hero.hidden = true;
@@ -683,7 +666,6 @@ export function createUi(elements, getState) {
     }
     hero.classList.remove("is-empty");
     heroTargetMs = next.target.getTime();
-    heroProjectId = next.project.id;
     const isUrgent = next.diffMs < 86400000;
     hero.classList.toggle("is-urgent", isUrgent);
     if (elements.bpHeroLabel) elements.bpHeroLabel.textContent = "最近一场开标";
@@ -1031,8 +1013,8 @@ export function createUi(elements, getState) {
       `<div class="cal-day-hint">点击项目回到列表查看详情</div>` +
       dayProjects
         .map((p) => {
-          const cd = countdownCell(p);
-          return `<button type="button" class="cal-day-row" data-cal-project-id="${escapeHtml(p.id)}"><span class="status-dot ${statusDotClass(p.status)}" title="${escapeHtml(p.status)}"></span><span class="cal-day-main"><span class="cal-day-name">${escapeHtml(p.name)}</span><span class="cal-day-sub">${escapeHtml(p.type)} · ${escapeHtml(p.biddingCompany || "-")}</span></span><span class="countdown cd-pill ${cd.cls}">${escapeHtml(cd.text)}</span><span class="project-chevron" aria-hidden="true">›</span></button>`;
+                const cd = countdownCell(p);
+                return `<button type="button" class="cal-day-row" data-cal-project-id="${escapeHtml(p.id)}"><span class="status-dot ${statusDotClass(p.status)}" title="${escapeHtml(p.status)}"></span><span class="cal-day-main"><span class="cal-day-name">${escapeHtml(p.name)}</span><span class="cal-day-sub">${escapeHtml(p.type)} · ${escapeHtml(p.biddingCompany || "-")}</span></span><span class="countdown cd-pill ${cd.cls}">${escapeHtml(cd.text)}</span><span class="project-chevron" aria-hidden="true">›</span></button>`;
         })
         .join("");
   };

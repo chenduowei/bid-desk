@@ -14,7 +14,6 @@ import { installHeroTimerFake } from "./hero-timer-fake.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readCssBundle();
-const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 
 const { window, document } = parseHTML(html);
 globalThis.window = window;

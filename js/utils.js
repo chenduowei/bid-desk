@@ -163,7 +163,7 @@ export const getDaysUntilBid = (value) => {
   const target = new Date(`${value}T00:00:00`);
   return Number.isNaN(target.getTime())
     ? null
-    : Math.round((target - today) / 86400000);
+    : Math.round((target.getTime() - today.getTime()) / 86400000);
 };
 
 /* ================= v0.35.0：精确开标时刻 / 中标结果 ================= */
@@ -209,7 +209,7 @@ export function getCountdownInfo(project, now = new Date()) {
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   const dayStart = new Date(`${date}T00:00:00`);
-  const days = Math.round((dayStart - today) / 86400000);
+  const days = Math.round((dayStart.getTime() - today.getTime()) / 86400000);
   const title = formatBidMoment(project);
   if (!time) {
     if (days < 0) return { text: `已过期${-days}天`, cls: "cd-overdue", title };
@@ -218,7 +218,7 @@ export function getCountdownInfo(project, now = new Date()) {
     return { text: `还有${days}天`, cls: "cd-normal", title };
   }
   const target = new Date(`${date}T${time}:00`);
-  const diffMs = target - now;
+  const diffMs = target.getTime() - now.getTime();
   const cls = days <= 0 ? "cd-urgent" : days <= 3 ? "cd-warn" : "cd-normal";
   if (diffMs < 0) {
     // 当天时刻已过但状态还没改：按“已开标时刻已过”提示，别显示“今天开标”。
@@ -382,7 +382,7 @@ export function getMissedBidProjects(projects, now = new Date(), windowDays = 7)
     if (!p || p.status === "已开标" || !p.date) return false;
     const target = new Date(`${p.date}T00:00:00`);
     if (Number.isNaN(target.getTime())) return false;
-    const days = Math.round((target - today) / 86400000);
+    const days = Math.round((target.getTime() - today.getTime()) / 86400000);
     if (days === 0) {
       // v0.35.0：当天有时刻时，过了那个时刻才算错过（早上 8 点不该报 9:30 的标已错过）；
       // 没填时刻就不知道几点开标，按旧行为当天不算错过。
@@ -526,7 +526,7 @@ export function getDeadlineItems(project) {
       date,
       // v0.35.0：开标时刻随开标项一起带出（面板 / 通知 / 日历用）。
       time: key === "date" ? formatBidTime(project.bidTime) : "",
-      days: Math.round((target - today) / 86400000),
+      days: Math.round((target.getTime() - today.getTime()) / 86400000),
     });
   }
   return items;

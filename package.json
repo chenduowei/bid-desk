@@ -10,10 +10,17 @@
     "check:css": "node scripts/check-css.mjs",
     "check:js": "node scripts/check-js.mjs",
     "generate-config": "node scripts/generate-config.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "lint": "eslint app.js js/ api/ scripts/ tests/ e2e/",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test",
+    "build:static": "node scripts/build-static.mjs"
   },
   "type": "module",
   "devDependencies": {
-    "linkedom": "^0.18.15"
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "linkedom": "^0.18.15",
+    "typescript": "^7.0.2"
   }
 }

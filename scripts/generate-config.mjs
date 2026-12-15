@@ -28,6 +28,8 @@ const anonKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   "";
 
+const calendarOrigin = process.env.CALENDAR_ORIGIN || "";
+
 const strict =
   process.argv.includes("--strict") ||
   process.env.NODE_ENV === "production" ||
@@ -57,7 +59,7 @@ const content = `/*
  */
 window.SUPABASE_CONFIG = {
   url: ${JSON.stringify(safeUrl)},
-  anonKey: ${JSON.stringify(safeKey)},
+  anonKey: ${JSON.stringify(safeKey)},${calendarOrigin ? `\n  calendarOrigin: ${JSON.stringify(calendarOrigin)},` : ""}
 };
 `;
 
