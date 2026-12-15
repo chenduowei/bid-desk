@@ -17,9 +17,12 @@ test("batch3 CSP：已切强制，不再是 Report-Only", () => {
   );
 });
 
-test("batch3 CSP：script-src 只留 jsDelivr，cdnjs 已无人用", () => {
+test("CSP：script-src 只留 SheetJS 官方源，jsDelivr / cdnjs 都已无人用", () => {
+  // SheetJS 升 0.20.3 后走官方 CDN（旧 0.18.5 有已知漏洞）；Supabase SDK 回退
+  // 改为同源 vendor 重试，不再需要 jsDelivr 放行任意 npm 脚本。
   const scriptSrc = csp.value.match(/script-src ([^;]+)/)[1];
-  assert.match(scriptSrc, /cdn\.jsdelivr\.net/);
+  assert.match(scriptSrc, /cdn\.sheetjs\.com/);
+  assert.doesNotMatch(scriptSrc, /cdn\.jsdelivr\.net/);
   assert.doesNotMatch(scriptSrc, /cdnjs\.cloudflare\.com/);
 });
 
