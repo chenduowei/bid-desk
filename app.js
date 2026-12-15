@@ -5,7 +5,7 @@
  * js/ai-extract.js 均已删除）；v1.0.10 起废标检查清单的前端也一并下线，
  * 项目卡片只保留台账字段与截止时间。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";
@@ -16,6 +16,32 @@ import { createDrawers } from "./js/drawers.js";
 import { createSettings } from "./js/settings.js";
 
 (() => {
+  // 本地错误诊断：未捕获错误存进 localStorage（最近 20 条，不上传），
+  // 设置里可一键复制。用户报「白屏/没反应」时不用再靠截图猜。
+  const recordDiagnostic = (message, source = "") => {
+    try {
+      const raw = localStorage.getItem(DIAGNOSTICS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      localStorage.setItem(
+        DIAGNOSTICS_KEY,
+        JSON.stringify(appendDiagnostic(list, { message, source }))
+      );
+    } catch {
+      // 存储不可用时静默，诊断不能反过来把应用弄挂。
+    }
+  };
+  window.addEventListener("error", (event) => {
+    recordDiagnostic(
+      event.message || "未知脚本错误",
+      event.filename ? `${event.filename}:${event.lineno || ""}` : ""
+    );
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    recordDiagnostic(
+      event.reason?.message || String(event.reason || "未处理的异步错误")
+    );
+  });
+
   const config = window.SUPABASE_CONFIG || {};
   const configured =
     config.url &&
@@ -53,6 +79,7 @@ import { createSettings } from "./js/settings.js";
     aiSettingsBtn: document.getElementById("aiSettingsBtn"),
     exportBtn: document.getElementById("exportBtn"),
     backupBtn: document.getElementById("backupBtn"),
+    diagnosticsBtn: document.getElementById("diagnosticsBtn"),
     restoreBtn: document.getElementById("restoreBtn"),
     restoreFileInput: document.getElementById("restoreFileInput"),
     backupTip: document.getElementById("backupTip"),
@@ -133,6 +160,7 @@ import { createSettings } from "./js/settings.js";
     calendarExpiringText: document.getElementById("calendarExpiringText"),
     calendarExpiringRegenBtn: document.getElementById("calendarExpiringRegenBtn"),
     calendarMeta: document.getElementById("calendarMeta"),
+    calendarSyncHint: document.getElementById("calendarSyncHint"),
     guaranteeSheet: document.getElementById("guaranteeSheet"),
     guaranteeSheetClose: document.getElementById("guaranteeSheetClose"),
     trashList: document.getElementById("trashList"),
@@ -190,6 +218,22 @@ import { createSettings } from "./js/settings.js";
       notes: document.getElementById("notes"),
     },
   };
+
+  // 元素表启动断言：手写表 + 可选链最怕「删过头/改名后按钮安静失效」
+  // （v1.1.1 设置按钮就是这样）。缺节点当场记进诊断并在控制台报错，
+  // 不再等用户点不动了才发现。authTabs 是 NodeList、form 是子表，单独查。
+  const missingElements = Object.entries(elements)
+    .filter(([key, value]) => key !== "form" && value == null)
+    .map(([key]) => key)
+    .concat(
+      Object.entries(elements.form)
+        .filter(([, value]) => value == null)
+        .map(([key]) => `form.${key}`)
+    );
+  if (missingElements.length) {
+    console.error("[bid-desk] 元素表缺失节点：", missingElements);
+    recordDiagnostic(`元素表缺失节点：${missingElements.join(", ")}`);
+  }
 
   let client = null;
   /** 错过提醒每个会话只提示一次，避免 Realtime 刷新时反复刷屏 */
@@ -1832,12 +1876,37 @@ import { createSettings } from "./js/settings.js";
     ui.updateScrollUi();
 
     // v0.8.0：PWA Service Worker（仅 https/localhost，注册失败静默，不影响正常使用）
+    // 新版本装好后提示刷新：cache-first 下不提示，用户可能长期停在旧版还不自知。
+    // 只提示不强刷——表单草稿虽有保存，但打断正在编辑的人不划算。
     try {
       if (
         "serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost")
       ) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((registration) => {
+            const notifyUpdate = () =>
+              ui.showToast("有新版本可用，刷新页面即可更新。");
+            if (registration.waiting && navigator.serviceWorker.controller)
+              notifyUpdate();
+            registration.addEventListener("updatefound", () => {
+              const installing = registration.installing;
+              installing?.addEventListener("statechange", () => {
+                if (
+                  installing.state === "installed" &&
+                  navigator.serviceWorker.controller
+                )
+                  notifyUpdate();
+              });
+            });
+            // 长开页面每小时主动查一次更新（浏览器默认检查间隔可达 24 小时）。
+            setInterval(
+              () => registration.update().catch(() => {}),
+              3600 * 1000
+            );
+          })
+          .catch(() => {});
       }
     } catch {
       // 忽略
