@@ -9,7 +9,13 @@
  * 返回：bindSettings() 绑全部事件；open / close / isOpen 供 Esc 链、退出登录与
  * 品牌首页“关最上层浮层”复用；updateNotificationRow() 供登录后刷新通知状态行。
  */
-import { getReminderDays, setReminderDays } from "./utils.js";
+import {
+  APP_VERSION,
+  DIAGNOSTICS_KEY,
+  formatDiagnostics,
+  getReminderDays,
+  setReminderDays,
+} from "./utils.js";
 import { bindSheetSwipeGesture } from "./sheet-gestures.js";
 
 export function createSettings({
@@ -106,6 +112,26 @@ export function createSettings({
       onClose: closeSettingsSheet,
     });
     elements.aiSettingsBtn?.addEventListener("click", openSettingsSheet);
+    // 本地错误诊断复制：只读本机 localStorage，不上传任何数据。
+    elements.diagnosticsBtn?.addEventListener("click", async () => {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(DIAGNOSTICS_KEY) || "[]");
+      } catch {
+        list = [];
+      }
+      const text = formatDiagnostics(list, APP_VERSION);
+      try {
+        await navigator.clipboard.writeText(text);
+        ui.showToast(
+          list.length
+            ? `已复制 ${list.length} 条诊断信息。`
+            : "暂无错误记录，诊断信息已复制。"
+        );
+      } catch {
+        ui.showToast("复制失败：浏览器不允许访问剪贴板。");
+      }
+    });
     // v0.35.0：通知权限在应用里终于可见可开 —— 已拒绝时给去站点设置的说明。
     elements.notifBtn?.addEventListener("click", async () => {
       const perm = "Notification" in window ? Notification.permission : "unsupported";
