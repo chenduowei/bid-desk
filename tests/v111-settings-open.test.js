@@ -182,7 +182,7 @@ test("v1.1.1：点手机端菜单项「设置」也能打开弹窗（菜单点�
 test("v1.1.1：备份不再读已下线的「含招标全文」勾选框", () => {
   assert.doesNotMatch(dataIoJs, /backupIncludePdfText/);
   assert.match(dataIoJs, /projectsApi\.exportBackup\(\)/);
-  // 默认口径不变：exportBackup 不传参即不带全文。
+  // exportBackup 不传参即全保真备份（含招标全文，口径见 projects.js）。
   assert.equal(document.getElementById("backupIncludePdfText"), null);
 });
 

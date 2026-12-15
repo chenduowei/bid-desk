@@ -70,6 +70,21 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     return out;
   };
 
+  // 多设备冲突守卫（乐观并发）：记住每行最近一次从云端见到的 updated_at，
+  // 编辑保存 / 局部更新时带上 .eq("updated_at", 已知值)。另一台设备先改过，
+  // updated_at 已变，这次更新匹配 0 行 → 不静默覆盖对方，刷新列表并提示用户核对。
+  // updated_at 不进 UI 对象（字段注册表 key 为 null），单独存这张表，
+  // 免得污染快照 / 导出 / Realtime 回声比对。
+  const knownUpdatedAt = new Map();
+  const rememberUpdatedAt = (row) => {
+    if (row?.id && row.updated_at) knownUpdatedAt.set(row.id, row.updated_at);
+  };
+  // .single() 在匹配 0 行时 PostgREST 报 PGRST116；带了 updated_at 条件时，
+  // 0 行就意味着该行已被其他设备修改或删除。
+  const isNoRowsError = (error) =>
+    error?.code === "PGRST116" ||
+    /no rows|multiple \(or no\) rows/i.test(error?.message || "");
+
   // DB 行 → UI 对象派生自字段注册表（js/fields.js 的 toUiProject，按表逐字段调用）：
   // 枚举回退（金额单位 / 保证金状态 / 中标结果）、金额转数值、清单规整、
   // 开标时刻截断、文件名清洗等手写回退都在注册表各字段的 toUi 里原样保留。
@@ -134,6 +149,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       if (!data || data.length < PAGE_SIZE) break;
       from += PAGE_SIZE;
     }
+    allRows.forEach(rememberUpdatedAt);
     const visible = useDeletedFilter
       ? allRows
       : allRows.filter((row) => !row.deleted_at);
@@ -155,6 +171,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
   // 首次加载 / 联网恢复 / 重置 / 恢复备份这四种整库场景。
   const upsertLocalProject = (row) => {
     if (!row?.id) return;
+    rememberUpdatedAt(row);
     const proj = toUiProject(row);
     // 列表 state 从不带 pdf_text（LIST_COLUMNS 不含它），与重拉一致，免得实时
     // 推送把几十万字全文塞进内存。
@@ -215,6 +232,8 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     }
     if (type === "INSERT" || type === "UPDATE") {
       const row = payload.new;
+      // 回声去重跳过重绘时也要刷新已知 updated_at，否则下一次保存会误报冲突。
+      rememberUpdatedAt(row);
       // 行不完整（缺必填列，可能是副本标识配置异常）时别硬合，回落全量重拉。
       if (!row?.id || typeof row.name !== "string" || !row.bid_date)
         return false;
@@ -260,6 +279,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       if (!data || data.length < PAGE_SIZE) break;
       from += PAGE_SIZE;
     }
+    allRows.forEach(rememberUpdatedAt);
     return allRows.map(toUiProject);
   }
 
@@ -466,21 +486,36 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     // 失败仍返回 false。调用方只有 app.js 的提交按钮一处。
     // v0.31.0：保存后取回整行（LIST_COLUMNS，与列表查询同款列），本地合进 state，
     // 不再全量重拉。
-    const query = wasEditing
-      ? client
-          .from("projects")
-          .update(payload)
-          .eq("id", editingId)
-          .eq("user_id", state.user.id)
-          .select(listColumns())
-          .single()
-      : client
-          .from("projects")
-          .insert({ ...payload, user_id: state.user.id })
-          .select(listColumns())
-          .single();
+    // 冲突守卫：编辑保存带上已知 updated_at，另一台设备先改过就匹配 0 行，
+    // 不静默覆盖（见 knownUpdatedAt 注释）。不知道该行版本时（如离线快照恢复后
+    // 首次保存）不带条件，保持旧行为。
+    const knownVersion = wasEditing ? knownUpdatedAt.get(editingId) : null;
+    let query;
+    if (wasEditing) {
+      query = client
+        .from("projects")
+        .update(payload)
+        .eq("id", editingId)
+        .eq("user_id", state.user.id);
+      if (knownVersion) query = query.eq("updated_at", knownVersion);
+      query = query.select(listColumns()).single();
+    } else {
+      query = client
+        .from("projects")
+        .insert({ ...payload, user_id: state.user.id })
+        .select(listColumns())
+        .single();
+    }
     const { data, error } = await query;
     if (error) {
+      if (knownVersion && isNoRowsError(error)) {
+        ui.setSyncStatus("保存冲突", true);
+        ui.showToast(
+          "这个项目已在其他设备被修改（或删除），已刷新为最新版。表单内容还在，请核对后再保存。"
+        );
+        await loadProjects();
+        return false;
+      }
       ui.setSyncStatus("保存失败", true);
       if (MISSING_COLUMN_PATTERN.test(error.message || "")) {
         ui.showToast("保存失败：先在 Supabase SQL Editor 执行 supabase.sql 的 v0.3.0 增量迁移。");
@@ -578,14 +613,26 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
     }
     // v0.31.0：取回整行本地提交，不再全量重拉（listColumns() 不含 pdf_text，
     // 与列表重拉后的 state 一致）。
-    const { data, error } = await client
+    // 冲突守卫同 saveProject：带已知 updated_at，另一台设备先改过就匹配 0 行。
+    const knownVersion = knownUpdatedAt.get(id);
+    let query = client
       .from("projects")
       .update(dbPatch)
       .eq("id", id)
-      .eq("user_id", state.user.id)
-      .select(listColumns())
-      .single();
+      .eq("user_id", state.user.id);
+    if (knownVersion) query = query.eq("updated_at", knownVersion);
+    const { data, error } = await query.select(listColumns()).single();
     if (error) {
+      if (knownVersion && isNoRowsError(error)) {
+        if (optimistic) {
+          setState({ projects: upsertById(getState().projects, { ...current }) });
+        }
+        ui.showToast(
+          "这个项目已在其他设备被修改（或删除），本次修改未保存，已刷新为最新版。"
+        );
+        await loadProjects();
+        return false;
+      }
       // 回滚本次乐观写入（只改本次涉及的字段，不碰其它刚写完的值）+ 重渲染还原 UI。
       if (optimistic) {
         const revert = { ...current };
@@ -932,10 +979,11 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
    * v0.8.0：一键备份 —— 直接从 Supabase 拉当前用户全部 projects（含回收站的已删除数据，
    * 不只内存里的 state：PDF 文本是按需加载的，内存可能不全），下载 JSON 文件。
    * 只带 user_id 条件，绝不无条件拉取。
-   * v0.35.0：默认不包含 pdf_text（每项最多 20 万字，几十项就几十 MB，手机上容易内存告急）；
-   * 需要全文备份时显式传 { includePdfText: true }。恢复逻辑兼容缺字段的行。
+   * 默认全保真（含 pdf_text 全文）：备份的意义就是灾难时能完整恢复，
+   * 缺了全文的备份恢复出来是残缺的。文件可能较大（每项全文最多 20 万字），
+   * 这是用户显式点击的导出动作，保真优先于体积。恢复逻辑兼容旧备份缺字段的行。
    */
-  const exportBackup = async ({ includePdfText = false } = {}) => {
+  const exportBackup = async ({ includePdfText = true } = {}) => {
     const client = getClient();
     const state = getState();
     const uid = state.user?.id;
@@ -992,7 +1040,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
         // 隐私模式等写失败不影响备份本身
       }
       ui.showToast(
-        `备份已下载，共 ${exportRows.length} 条（含回收站，不含招标全文）。仅含项目，不含日历订阅与通知记录。`
+        `备份已下载，共 ${exportRows.length} 条（含回收站${includePdfText ? "与招标全文" : "，不含招标全文"}）。仅含项目，不含日历订阅与通知记录。`
       );
       return true;
     } catch (err) {
@@ -1240,6 +1288,7 @@ export function createProjectsApi({ getClient, getState, setState, ui }) {
       expired,
       expiresAt: row.expires_at || null,
       lastReadAt: row.last_read_at || null,
+      createdAt: row.created_at || null,
     };
   }
   async function createCalendarToken() {

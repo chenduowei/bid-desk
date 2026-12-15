@@ -5,7 +5,7 @@
  * js/ai-extract.js 均已删除）；v1.0.10 起废标检查清单的前端也一并下线，
  * 项目卡片只保留台账字段与截止时间。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic, getCalendarSyncNotice } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";
@@ -16,6 +16,32 @@ import { createDrawers } from "./js/drawers.js";
 import { createSettings } from "./js/settings.js";
 
 (() => {
+  // 本地错误诊断：未捕获错误存进 localStorage（最近 20 条，不上传），
+  // 设置里可一键复制。用户报「白屏/没反应」时不用再靠截图猜。
+  const recordDiagnostic = (message, source = "") => {
+    try {
+      const raw = localStorage.getItem(DIAGNOSTICS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      localStorage.setItem(
+        DIAGNOSTICS_KEY,
+        JSON.stringify(appendDiagnostic(list, { message, source }))
+      );
+    } catch {
+      // 存储不可用时静默，诊断不能反过来把应用弄挂。
+    }
+  };
+  window.addEventListener("error", (event) => {
+    recordDiagnostic(
+      event.message || "未知脚本错误",
+      event.filename ? `${event.filename}:${event.lineno || ""}` : ""
+    );
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    recordDiagnostic(
+      event.reason?.message || String(event.reason || "未处理的异步错误")
+    );
+  });
+
   const config = window.SUPABASE_CONFIG || {};
   const configured =
     config.url &&
@@ -53,6 +79,7 @@ import { createSettings } from "./js/settings.js";
     aiSettingsBtn: document.getElementById("aiSettingsBtn"),
     exportBtn: document.getElementById("exportBtn"),
     backupBtn: document.getElementById("backupBtn"),
+    diagnosticsBtn: document.getElementById("diagnosticsBtn"),
     restoreBtn: document.getElementById("restoreBtn"),
     restoreFileInput: document.getElementById("restoreFileInput"),
     backupTip: document.getElementById("backupTip"),
@@ -133,6 +160,7 @@ import { createSettings } from "./js/settings.js";
     calendarExpiringText: document.getElementById("calendarExpiringText"),
     calendarExpiringRegenBtn: document.getElementById("calendarExpiringRegenBtn"),
     calendarMeta: document.getElementById("calendarMeta"),
+    calendarSyncHint: document.getElementById("calendarSyncHint"),
     guaranteeSheet: document.getElementById("guaranteeSheet"),
     guaranteeSheetClose: document.getElementById("guaranteeSheetClose"),
     trashList: document.getElementById("trashList"),
@@ -190,6 +218,22 @@ import { createSettings } from "./js/settings.js";
       notes: document.getElementById("notes"),
     },
   };
+
+  // 元素表启动断言：手写表 + 可选链最怕「删过头/改名后按钮安静失效」
+  // （v1.1.1 设置按钮就是这样）。缺节点当场记进诊断并在控制台报错，
+  // 不再等用户点不动了才发现。authTabs 是 NodeList、form 是子表，单独查。
+  const missingElements = Object.entries(elements)
+    .filter(([key, value]) => key !== "form" && value == null)
+    .map(([key]) => key)
+    .concat(
+      Object.entries(elements.form)
+        .filter(([, value]) => value == null)
+        .map(([key]) => `form.${key}`)
+    );
+  if (missingElements.length) {
+    console.error("[bid-desk] 元素表缺失节点：", missingElements);
+    recordDiagnostic(`元素表缺失节点：${missingElements.join(", ")}`);
+  }
 
   let client = null;
   /** 错过提醒每个会话只提示一次，避免 Realtime 刷新时反复刷屏 */
@@ -438,6 +482,8 @@ import { createSettings } from "./js/settings.js";
 
   // v0.11.0：SheetJS 懒加载——只在用户第一次导入 .xlsx 时才拉 CDN 库（带 SRI），
   // 首屏不再背这个解析库；失败则回落提示改用 CSV。
+  // 版本钉 0.20.3（SheetJS 官方 CDN）：旧 0.18.5 有已知的原型污染 / ReDoS 漏洞，
+  // 而这里是在已登录页面里解析外部 Excel 文件，不能用带病版本。SRI 按官方文件实测。
   let sheetJsLoading = null;
   const loadSheetJS = () => {
     if (window.XLSX) return Promise.resolve(true);
@@ -445,9 +491,9 @@ import { createSettings } from "./js/settings.js";
       sheetJsLoading = new Promise((resolve) => {
         const script = document.createElement("script");
         script.src =
-          "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
         script.integrity =
-          "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";
+          "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT";
         script.crossOrigin = "anonymous";
         script.onload = () => resolve(true);
         script.onerror = () => {
@@ -460,27 +506,22 @@ import { createSettings } from "./js/settings.js";
     return sheetJsLoading;
   };
 
-  // v0.35.0：Supabase SDK 改为仓库内 vendor 文件（首屏不再挂境外 CDN，国内网络也不至于白屏）；
-  // vendor 文件没加载成功时才回退 jsdelivr 一次，两个都失败才是“依赖加载失败”。
-  const SUPABASE_CDN =
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js";
-  const SUPABASE_SRI =
-    "sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+";
-  let supabaseCdnLoading = null;
+  // v0.35.0：Supabase SDK 改为仓库内 vendor 文件（首屏不再挂境外 CDN，国内网络也不至于白屏）。
+  // 静态标签没加载成功时，同源 vendor 路径再动态重试一次（不再回退境外 CDN，
+  // CSP 的 script-src 因此可以收窄到只剩 SheetJS 官方源）；重试也失败才是“依赖加载失败”。
+  let supabaseRetryLoading = null;
   const ensureSupabase = async () => {
     if (window.supabase) return true;
-    if (!supabaseCdnLoading) {
-      supabaseCdnLoading = new Promise((resolve) => {
+    if (!supabaseRetryLoading) {
+      supabaseRetryLoading = new Promise((resolve) => {
         const script = document.createElement("script");
-        script.src = SUPABASE_CDN;
-        script.integrity = SUPABASE_SRI;
-        script.crossOrigin = "anonymous";
+        script.src = "./vendor/supabase-2.117.3.min.js";
         script.onload = () => resolve(Boolean(window.supabase));
         script.onerror = () => resolve(false);
         document.head.appendChild(script);
       });
     }
-    return supabaseCdnLoading;
+    return supabaseRetryLoading;
   };
 
   // v0.12.0：数据进出模块实例（绑定在 bindEvents 内调用 dataIo.bindDataIo()）
@@ -801,6 +842,32 @@ import { createSettings } from "./js/settings.js";
     elements.backupTip.classList.remove("hidden");
   };
 
+  // 日历同步健康：提醒链路是单点的，手机日历停拉时用户无感知。
+  // 登录后查一次 last_read_at，异常主动提示（每会话一次），
+  // 详情与处理入口在日历订阅抽屉里。没有订阅链接则不打扰。
+  let calendarSyncWarned = false;
+  const checkCalendarSyncHealth = async () => {
+    if (calendarSyncWarned) return;
+    calendarSyncWarned = true;
+    try {
+      const info = await projectsApi.getCalendarToken();
+      if (info?.expired) {
+        ui.showToast("日历订阅链接已过期，开标提醒已停止，去「日历订阅」重新生成。");
+        return;
+      }
+      if (!info?.token) return;
+      const notice = getCalendarSyncNotice(info.lastReadAt, info.createdAt);
+      if (!notice) return;
+      ui.showToast(
+        notice.level === "never"
+          ? "日历订阅链接还没被日历 App 读取过，确认已添加订阅，免得错过开标提醒。"
+          : `日历已 ${notice.days} 天未同步，开标提醒可能失效，去「日历订阅」里检查一下。`
+      );
+    } catch {
+      // 健康检查失败不打扰正常使用。
+    }
+  };
+
   function showApp(user) {
     // 密码重置流程中：停留在重置面板，不切回工作台
     if (passwordRecoveryActive) return;
@@ -830,6 +897,7 @@ import { createSettings } from "./js/settings.js";
       showMissedReminders();
       sendBidNotifications();
       maybeShowBackupTip(); // v0.8.0：登录后检查 30 天备份提醒
+      checkCalendarSyncHealth(); // 日历停拉是静默失效，登录后主动查一次
       projectsApi.purgeExpiredTrash();
       return projectsApi.migrateLocalProjects();
     });
@@ -1835,12 +1903,37 @@ import { createSettings } from "./js/settings.js";
     ui.updateScrollUi();
 
     // v0.8.0：PWA Service Worker（仅 https/localhost，注册失败静默，不影响正常使用）
+    // 新版本装好后提示刷新：cache-first 下不提示，用户可能长期停在旧版还不自知。
+    // 只提示不强刷——表单草稿虽有保存，但打断正在编辑的人不划算。
     try {
       if (
         "serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost")
       ) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((registration) => {
+            const notifyUpdate = () =>
+              ui.showToast("有新版本可用，刷新页面即可更新。");
+            if (registration.waiting && navigator.serviceWorker.controller)
+              notifyUpdate();
+            registration.addEventListener("updatefound", () => {
+              const installing = registration.installing;
+              installing?.addEventListener("statechange", () => {
+                if (
+                  installing.state === "installed" &&
+                  navigator.serviceWorker.controller
+                )
+                  notifyUpdate();
+              });
+            });
+            // 长开页面每小时主动查一次更新（浏览器默认检查间隔可达 24 小时）。
+            setInterval(
+              () => registration.update().catch(() => {}),
+              3600 * 1000
+            );
+          })
+          .catch(() => {});
       }
     } catch {
       // 忽略

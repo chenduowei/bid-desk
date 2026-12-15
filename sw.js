@@ -26,6 +26,9 @@ const APP_SHELL = [
   "./js/drawers.js",
   // v0.51.5：设置弹窗交互模块（同上）
   "./js/settings.js",
+  // 手势模块（app.js / drawers.js / settings.js 都 import）：此前漏在壳外，
+  // 离线时模块请求 504、app.js 整体加载失败。契约测试已改为遍历 import 图防再漏。
+  "./js/sheet-gestures.js",
   // v0.34.0：js/ics.js 之前漏在壳外（目前只被 api/calendar.js 引入，浏览器侧暂未 import，
   // 但补上后 APP_SHELL 与 js/ 目录一一对应；将来客户端直接 import 也不会离线断）。
   "./js/ics.js",

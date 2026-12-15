@@ -10,6 +10,7 @@
 import {
   CALENDAR_TOKEN_TTL_DAYS,
   formatDateTimeDisplay,
+  getCalendarSyncNotice,
   getCalendarTokenExpiryNotice,
   vibrate,
 } from "./utils.js";
@@ -55,6 +56,7 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
       Date.now() + CALENDAR_TOKEN_TTL_DAYS * 24 * 3600 * 1000
     ).toISOString(),
     lastReadAt: null,
+    createdAt: new Date().toISOString(),
   });
   const renderCalendarSheet = () => {
     const hasToken = Boolean(calendarToken);
@@ -98,6 +100,18 @@ export function createDrawers({ elements, getState, setState, ui, projectsApi })
                 : "从未读取"
             }`
           : "";
+    }
+    // 同步健康：链接在、日历 App 却长期不拉取，提醒会静默失效——把状态说出来。
+    const syncNotice =
+      hasToken && calendarInfo
+        ? getCalendarSyncNotice(calendarInfo.lastReadAt, calendarInfo.createdAt)
+        : null;
+    elements.calendarSyncHint?.classList.toggle("hidden", !syncNotice);
+    if (syncNotice && elements.calendarSyncHint) {
+      elements.calendarSyncHint.textContent =
+        syncNotice.level === "never"
+          ? "日历 App 还没有读取过这个链接：确认已把链接添加到日历订阅，添加后通常几小时内会首次同步。"
+          : `日历 App 已 ${syncNotice.days} 天没有同步：检查手机日历订阅是否还在，开标提醒可能已失效。`;
     }
     if (hasToken && elements.calendarUrlInput)
       elements.calendarUrlInput.value = calendarUrl(calendarToken);

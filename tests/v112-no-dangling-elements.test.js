@@ -203,11 +203,24 @@ test("v1.1.2：仍在使用的关键控件都在元素表里而且指向真实�
 const { createUi } = await import("../js/ui.js");
 const { createDrawers } = await import("../js/drawers.js");
 
+// 夹具日期别写死（同 v106 的教训）：临期角标只算今天起默认提醒窗口内的截止项，
+// 写死的开标日（原 2026-12-05）一过，角标变 0，这个测试从此一直挂。
+// 改成相对今天算：开标日在 3 天后，永远落在默认 7 天提醒窗口内。
+const daysFromNow = (n) => {
+  const t = new Date();
+  t.setDate(t.getDate() + n);
+  const y = t.getFullYear();
+  const m = String(t.getMonth() + 1).padStart(2, "0");
+  const d = String(t.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+const bidDate = daysFromNow(3);
+
 const makeState = () => ({
   projects: [
     {
       id: "p1",
-      date: "2026-12-05",
+      date: bidDate,
       bidTime: "",
       type: "房建工程",
       name: "某市人民医院综合楼",
@@ -231,9 +244,9 @@ const makeState = () => ({
   selectedIds: new Set(),
   listLimit: 50,
   trashLimit: 50,
-  calYear: 2026,
-  calMonth: 11,
-  calSelected: "2026-12-05",
+  calYear: Number(bidDate.slice(0, 4)),
+  calMonth: Number(bidDate.slice(5, 7)) - 1,
+  calSelected: bidDate,
   offlineSnapshot: false,
   viewMode: "list",
   formExpanded: false,
@@ -247,7 +260,7 @@ test("v1.1.2：render 跑通，统计与临期角标照常更新", () => {
   ui.render();
   assert.equal(elements.totalCount.textContent, "1");
   assert.equal(elements.inProgressCount.textContent, "1");
-  // 12-05 在默认提醒窗口内 → 「临近」1 条，两个角标都亮起。
+  // 开标日在 3 天后、默认提醒窗口内 → 「临近」1 条，两个角标都亮起。
   assert.equal(elements.upcomingCount.textContent, "1");
   assert.equal(document.getElementById("upcomingBadgeCount").textContent, "1");
   assert.equal(elements.menuToggleBadge, undefined, "元素表里不该再挂这个键");
@@ -262,7 +275,7 @@ test("v1.1.2：保证金抽屉仍从统计卡打开，「标记已退还」走�
   // 清单只列「已开标 + 保证金已缴纳」：再加一条让清单里真有一行按钮。
   state.projects.push({
     id: "p2",
-    date: "2026-11-28",
+    date: daysFromNow(-7),
     bidTime: "",
     type: "市政工程",
     name: "某县污水管网",

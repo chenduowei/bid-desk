@@ -89,7 +89,7 @@
 
 `vercel.json` 里的 CSP 已是强制生效的 **`Content-Security-Policy`**（batch3 自 Report-Only 切过来），只报告不拦的时代结束了。改动口径（逐项按仓库实际引用核对过）：
 
-- `script-src` 只留 `'self'` + jsDelivr：SheetJS（`app.js` 的 `loadSheetJS`，xlsx 懒加载）与 Supabase SDK 回退（`ensureSupabase`）都走 jsDelivr；cdnjs 全仓无任何代码引用（v0.50 删 pdf.js 后已无人用），已删。
+- `script-src` 只留 `'self'` + SheetJS 官方源 `cdn.sheetjs.com`：SheetJS 钉 0.20.3 官方 CDN + SRI（`app.js` 的 `loadSheetJS`，xlsx 懒加载；旧 0.18.5 有已知原型污染 / ReDoS 漏洞，已弃用）；Supabase SDK 是仓库内 vendor 文件，静态标签失败时同源动态重试（`ensureSupabase`），不再回退境外 CDN。jsDelivr / cdnjs 全仓无任何代码引用，已删。
 - `connect-src` 收窄到 `'self' https://*.supabase.co wss://*.supabase.co`：v0.50.0 已移除招标文件 AI 解析，用户自备 OpenAI 兼容 API 的调用已不存在，当初反对收窄的理由已消失；浏览器端除 Supabase 外无其他跨域调用（`api/calendar.js` 是服务端函数，不受浏览器 CSP 约束）。
 - `worker-src` 为 `'self' blob:`：两个 CDN 源都删了，但 `blob:` 必须留——Supabase 实时同步（`js/projects.js` 的 `.channel().subscribe()`）的心跳 Worker 是 supabase-js 用 Blob URL 建的，删掉 `blob:` 会断实时同步。
 - 其余指令未动：`style-src 'self' 'unsafe-inline'`（内联样式仍在用）、`img-src 'self' data: blob:`、`font-src 'self' data:`、`default-src 'self'`、`frame-ancestors 'none'`、`base-uri 'self'`、`form-action 'self'`、`object-src 'none'`。
