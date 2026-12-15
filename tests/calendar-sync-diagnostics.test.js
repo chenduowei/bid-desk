@@ -58,12 +58,12 @@ test("诊断日志：追加、截断、封顶", () => {
 });
 
 test("诊断日志：格式化为可复制文本", () => {
-  assert.match(formatDiagnostics([], "1.1.2"), /共 0 条/);
-  assert.match(formatDiagnostics([], "1.1.2"), /暂无错误记录/);
+  assert.match(formatDiagnostics([], "1.2.0"), /共 0 条/);
+  assert.match(formatDiagnostics([], "1.2.0"), /暂无错误记录/);
   const text = formatDiagnostics(
     [{ time: "2026-12-15T01:00:00.000Z", message: "boom", source: "app.js:9" }],
-    "1.1.2"
+    "1.2.0"
   );
-  assert.match(text, /v1\.1\.2/);
+  assert.match(text, /v1\.2\.0/);
   assert.match(text, /boom @ app\.js:9/);
 });
