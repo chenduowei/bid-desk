@@ -8,4 +8,6 @@
 window.SUPABASE_CONFIG = {
   url: "https://YOUR_PROJECT.supabase.co",
   anonKey: "YOUR_ANON_OR_PUBLISHABLE_KEY",
+  // 可选：静态镜像部署（无 /api/calendar）时填主站源，如 "https://chenduowei.vercel.app"
+  // calendarOrigin: "https://chenduowei.vercel.app",
 };

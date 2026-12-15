@@ -34,12 +34,12 @@
 - **PWA**：可装到手机桌面，离线也能打开（`manifest.json` + `sw.js`）
 - **Supabase**：项目、提醒、保证金这些数据都存在你自己的 Supabase 里，别人看不到
 - **Vercel**：线上部署，推送即上线
-- **测试**：Node 22 自带 `node --test`，365 个测试，推送到 main 自动跑（见 `.github/workflows/ci.yml`）
+- **测试**：Node 22 自带 `node --test`，369 个测试，推送到 main 自动跑（见 `.github/workflows/ci.yml`）
 
 ## 🚀 自己搭一个
 
 1. 复制 `supabase-config.example.js` 为 `supabase-config.js`，填上你自己的 Supabase 地址和 key
-2. 在 Supabase 里执行一次 `supabase.sql` 建表
+2. 在 Supabase 里执行一次 `supabase/baseline.sql` 建表（已有旧库升级则按根目录 `supabase.sql` 的增量段落执行）
 3. 用 Vercel 部署，或者本地用静态服务器打开 `index.html`
 
 本地开发：
@@ -48,7 +48,10 @@
 git clone https://github.com/chenduowei/bid-desk.git
 cd bid-desk
 npm ci
-npm test        # 跑 365 个测试
+npm test        # 跑 369 个测试
+npm run lint    # ESLint（抓未用变量/未定义名）
+npm run typecheck  # tsc checkJs 体检
+npm run test:e2e   # Playwright 真浏览器冒烟（需先 npx playwright install chromium）
 npm run build   # 生成 supabase-config.js（需要先配好环境变量）
 ```
 
@@ -60,9 +63,10 @@ npm run build   # 生成 supabase-config.js（需要先配好环境变量）
 ├── app.js            # 主逻辑
 ├── js/ css/          # 页面脚本与样式
 ├── api/              # Vercel Serverless 接口
-├── supabase.sql      # 建表 SQL（在 Supabase 执行一次）
+├── supabase.sql      # 旧库增量迁移（第 1–15 节，幂等）
+├── supabase/baseline.sql  # 新装基线（最终形态，一次执行）
 ├── supabase-config.example.js  # 配置模板，照着填自己的
-├── tests/            # 365 个测试（node --test）
+├── tests/            # 369 个测试（node --test）
 ├── docs/             # 截图、变更记录、迁移说明
 ├── vercel.json       # Vercel 部署配置
 └── manifest.json sw.js  # PWA 清单与离线缓存
