@@ -83,6 +83,31 @@ assert.ok(shell.includes(ref), `index.html 引用的 ${ref} 不在 APP_SHELL 内
 }
 });
 
+test("【契约】sw.js 离线壳（传递导入）：app.js import 图里的每个模块都在 APP_SHELL 内", () => {
+// 只查 index.html 直接引用会漏：js/sheet-gestures.js 被 app.js 等三个模块 import，
+// 却一直不在壳里，离线时模块 504、app.js 整体加载失败。从入口脚本出发
+// 遍历相对 import，图里每个文件都必须进壳。
+const rootUrl = new URL("../", import.meta.url);
+const toShellEntry = (fileUrl) =>
+"./" + decodeURIComponent(fileUrl.href.slice(rootUrl.href.length));
+const seen = new Set();
+const queue = [new URL("../app.js", import.meta.url)];
+while (queue.length) {
+const fileUrl = queue.shift();
+const entry = toShellEntry(fileUrl);
+if (seen.has(entry)) continue;
+seen.add(entry);
+const src = fs.readFileSync(fileUrl, "utf8");
+for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)) {
+queue.push(new URL(m[1], fileUrl));
+}
+}
+assert.ok(seen.size > 1, "import 图不应只有入口一个文件");
+for (const entry of seen) {
+assert.ok(shell.includes(entry), `${entry} 在 import 图里但不在 APP_SHELL 内，离线会断`);
+}
+});
+
 test("【契约】版本号唯一事实来源：package.json 与 sw.js 缓存名 / 页眉 / utils.js APP_VERSION 一致", () => {
 const { version} = pkg;
 assert.match(version, /^\d+\.\d+\.\d+$/, "package.json version 应为 x.y.z");
