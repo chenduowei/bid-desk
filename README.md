@@ -34,7 +34,7 @@
 - **PWA**：可装到手机桌面，离线也能打开（`manifest.json` + `sw.js`）
 - **Supabase**：项目、提醒、保证金这些数据都存在你自己的 Supabase 里，别人看不到
 - **Vercel**：线上部署，推送即上线
-- **测试**：Node 22 自带 `node --test`，352 个测试，推送到 main 自动跑（见 `.github/workflows/ci.yml`）
+- **测试**：Node 22 自带 `node --test`，353 个测试，推送到 main 自动跑（见 `.github/workflows/ci.yml`）
 
 ## 🚀 自己搭一个
 
@@ -48,7 +48,7 @@
 git clone https://github.com/chenduowei/bid-desk.git
 cd bid-desk
 npm ci
-npm test        # 跑 352 个测试
+npm test        # 跑 353 个测试
 npm run build   # 生成 supabase-config.js（需要先配好环境变量）
 ```
 
@@ -62,7 +62,7 @@ npm run build   # 生成 supabase-config.js（需要先配好环境变量）
 ├── api/              # Vercel Serverless 接口
 ├── supabase.sql      # 建表 SQL（在 Supabase 执行一次）
 ├── supabase-config.example.js  # 配置模板，照着填自己的
-├── tests/            # 352 个测试（node --test）
+├── tests/            # 353 个测试（node --test）
 ├── docs/             # 截图、变更记录、迁移说明
 ├── vercel.json       # Vercel 部署配置
 └── manifest.json sw.js  # PWA 清单与离线缓存
