@@ -5,7 +5,7 @@
  * js/ai-extract.js 均已删除）；v1.0.10 起废标检查清单的前端也一并下线，
  * 项目卡片只保留台账字段与截止时间。
  */
-import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic } from "./js/utils.js";
+import { THEME_KEY, formatBidMoment, getMissedBidProjects, getDeadlineItems, escapeHtml, debounce, parseCsvProjects, buildImportCsvTemplate, sheetRowsToCsv, isFormDataEmpty, isFormDraftUsable, isFormDraftStale, pruneNotificationKeys, formDraftKey, readFormDrafts, writeFormDrafts, pickFormDraft, pruneFormDrafts, vibrate, isKeyboardOpen, LAST_BACKUP_KEY, shouldRemindBackup, DIAGNOSTICS_KEY, appendDiagnostic, getCalendarSyncNotice } from "./js/utils.js";
 import { bindSheetSwipeGesture, bindPullToRefresh } from "./js/sheet-gestures.js";
 import { createUi } from "./js/ui.js";
 import { createProjectsApi } from "./js/projects.js";
@@ -842,6 +842,32 @@ import { createSettings } from "./js/settings.js";
     elements.backupTip.classList.remove("hidden");
   };
 
+  // 日历同步健康：提醒链路是单点的，手机日历停拉时用户无感知。
+  // 登录后查一次 last_read_at，异常主动提示（每会话一次），
+  // 详情与处理入口在日历订阅抽屉里。没有订阅链接则不打扰。
+  let calendarSyncWarned = false;
+  const checkCalendarSyncHealth = async () => {
+    if (calendarSyncWarned) return;
+    calendarSyncWarned = true;
+    try {
+      const info = await projectsApi.getCalendarToken();
+      if (info?.expired) {
+        ui.showToast("日历订阅链接已过期，开标提醒已停止，去「日历订阅」重新生成。");
+        return;
+      }
+      if (!info?.token) return;
+      const notice = getCalendarSyncNotice(info.lastReadAt, info.createdAt);
+      if (!notice) return;
+      ui.showToast(
+        notice.level === "never"
+          ? "日历订阅链接还没被日历 App 读取过，确认已添加订阅，免得错过开标提醒。"
+          : `日历已 ${notice.days} 天未同步，开标提醒可能失效，去「日历订阅」里检查一下。`
+      );
+    } catch {
+      // 健康检查失败不打扰正常使用。
+    }
+  };
+
   function showApp(user) {
     // 密码重置流程中：停留在重置面板，不切回工作台
     if (passwordRecoveryActive) return;
@@ -871,6 +897,7 @@ import { createSettings } from "./js/settings.js";
       showMissedReminders();
       sendBidNotifications();
       maybeShowBackupTip(); // v0.8.0：登录后检查 30 天备份提醒
+      checkCalendarSyncHealth(); // 日历停拉是静默失效，登录后主动查一次
       projectsApi.purgeExpiredTrash();
       return projectsApi.migrateLocalProjects();
     });
